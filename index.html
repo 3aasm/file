@@ -307,7 +307,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            width: 174px;
+            width: 215px;
             pointer-events: none;
             z-index: 60;
         }
@@ -846,9 +846,9 @@
         <div class="flex items-center gap-3 mb-3">
             <h1 class="text-4xl font-black tracking-tight text-charcoal">FLOW</h1>
             <div class="w-11 h-11 rounded-2xl bg-charcoal text-[#ECE8DF] flex items-center justify-center shadow-lg overflow-hidden">
-                <img src="123.png" alt="FLOW" class="w-full h-full object-cover"
-                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                 <i class="fa-solid fa-bolt text-xl hidden"></i>
+                <img src="123.png" alt="FLOW" class="w-full h-full object-cover"
+                    onerror="this.onerror=null; this.style.display='none'; if(this.previousElementSibling) this.previousElementSibling.classList.remove('hidden');">
             </div>
         </div>
         <p class="text-sm font-bold text-inkMuted">البساطة والسرعة الفائقة</p>
@@ -984,9 +984,9 @@
                             <span class="absolute inset-0 rounded-2xl bg-sage/35 animate-p2p-pulse"></span>
                             <div
                                 class="relative w-14 h-14 bg-white/10 border border-white/15 backdrop-blur-md text-[#ECE8DF] rounded-2xl flex items-center justify-center shadow-lg overflow-hidden">
-                                <img src="123.png" alt="FLOW" class="w-full h-full object-cover"
-                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                                 <i class="fa-solid fa-bolt text-2xl text-[#B9CCB9] hidden"></i>
+                                <img src="123.png" alt="FLOW" class="w-full h-full object-cover"
+                                    onerror="this.onerror=null; this.style.display='none'; if(this.previousElementSibling) this.previousElementSibling.classList.remove('hidden');">
                             </div>
                         </div>
                         <div>
@@ -1228,7 +1228,7 @@
                 <button onclick="navigate('archive'); closeProfileDrawer();" id="drawer-nav-archive"
                     class="bubble-btn w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-bold text-inkMuted hover:text-ink hover:bg-charcoal/5">
                     <span class="flex items-center gap-3"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
-                        استرداد الوارد</span>
+                        باقي الملفات الواردة</span>
                     <span id="drawer-archive-badge"
                         class="text-[11px] font-mono font-bold bg-white px-2.5 py-0.5 rounded-full text-ink shadow-sm">0</span>
                 </button>
@@ -1289,9 +1289,9 @@
                 <button onclick="navigate('home')" class="flex items-center gap-2.5 text-right group">
                     <div
                         class="w-9 h-9 rounded-2xl bg-charcoal text-[#ECE8DF] flex items-center justify-center shadow-md overflow-hidden group-active:scale-95 transition-transform">
-                        <img src="123.png" alt="FLOW" class="w-full h-full object-cover"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                         <i class="fa-solid fa-bolt text-sm hidden"></i>
+                        <img src="123.png" alt="FLOW" class="w-full h-full object-cover"
+                            onerror="this.onerror=null; this.style.display='none'; if(this.previousElementSibling) this.previousElementSibling.classList.remove('hidden');">
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
@@ -1345,10 +1345,10 @@
                         class="flip-sub-bubble bubble-btn glass-pill w-full px-4 py-3 rounded-full flex items-center justify-between text-ink">
                         <span class="flex items-center gap-2.5 text-xs font-extrabold">
                             <span
-                                class="w-7 h-7 rounded-full bg-charcoalSoft text-white flex items-center justify-center text-[11px]">
+                                class="w-7 h-7 rounded-full bg-charcoalSoft text-white flex items-center justify-center text-[11px] shrink-0">
                                 <i class="fa-solid fa-clock-rotate-left"></i>
                             </span>
-                            <span>استرداد الوارد</span>
+                            <span class="whitespace-nowrap">باقي الملفات الواردة</span>
                         </span>
                         <span id="flip-archive-badge"
                             class="text-[11px] font-mono font-black bg-charcoal/10 text-charcoal px-2 py-0.5 rounded-full">0</span>
@@ -1521,13 +1521,13 @@
 
                     <div id="inbox-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-x-3.5 gap-y-0 items-start"></div>
 
-                    <!-- شريط تنبيه لوجود ملفات إضافية في استرداد الوارد -->
+                    <!-- شريط تنبيه لوجود ملفات إضافية في باقي الملفات الواردة -->
                     <div id="inbox-archive-hint" class="hidden pt-1">
                         <button onclick="navigate('archive')"
                             class="bubble-btn w-full glass-pill hover:border-sage/50 px-4 py-3 rounded-full flex items-center justify-between text-xs font-extrabold text-ink">
                             <span class="flex items-center gap-2">
                                 <i class="fa-solid fa-clock-rotate-left text-sageDark"></i>
-                                <span id="inbox-archive-hint-text">عرض الملفات الأقدم في استرداد الوارد</span>
+                                <span id="inbox-archive-hint-text">عرض باقي الملفات الواردة</span>
                             </span>
                             <i class="fa-solid fa-chevron-left text-[11px] text-inkMuted"></i>
                         </button>
@@ -1566,7 +1566,7 @@
             </section>
 
             <!-- =================================================================== -->
-            <!-- 2.5 شاشة استرداد الوارد (الملفات الأقدم من آخر 7 ملفات في الوارد)    -->
+            <!-- 2.5 شاشة باقي الملفات الواردة (الملفات الأقدم من آخر 4 ملفات)       -->
             <!-- =================================================================== -->
             <section id="view-archive" class="app-view hidden page-transition space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1577,8 +1577,8 @@
                             <span>العودة للرئيسية</span>
                         </button>
                         <div>
-                            <h2 class="text-xl font-black text-ink leading-tight">استرداد الوارد</h2>
-                            <p class="text-[11px] text-inkMuted">الملفات الأقدم من آخر 7 ملفات • يمكنك استردادها أو حذفها نهائياً</p>
+                            <h2 class="text-xl font-black text-ink leading-tight">باقي الملفات الواردة</h2>
+                            <p class="text-[11px] text-inkMuted">باقي الملفات الأقدم من آخر 4 ملفات • يمكنك تنزيلها أو حذفها نهائياً</p>
                         </div>
                     </div>
 
@@ -1586,7 +1586,7 @@
                         <i
                             class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-inkMuted text-xs"></i>
                         <input type="text" id="archive-search-input" oninput="renderArchiveGrid()"
-                            placeholder="ابحث في الملفات المؤرشفة..."
+                            placeholder="ابحث في باقي الملفات الواردة..."
                             class="w-full bg-white/75 backdrop-blur-md border border-white rounded-full pr-10 pl-4 py-2.5 focus:outline-none focus:border-sage text-ink text-xs shadow-sm">
                     </div>
                 </div>
@@ -2385,7 +2385,7 @@
             }, (err) => console.error('P2P listener error:', err));
         }
 
-        const INBOX_VISIBLE_LIMIT = 7;
+        const INBOX_VISIBLE_LIMIT = 4;
 
         function getInboxSplit() {
             if (!myUser) return { recent: [], archived: [] };
@@ -2442,16 +2442,12 @@
                 : `<div class="w-12 h-12 bg-charcoal text-white rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-sm"><i class="fa-solid fa-file-zipper"></i></div>`;
 
             const downloadBtn = isImage
-                ? `<button onclick="downloadImage('${file.fileUrl}', '${safeName}')" class="bubble-btn bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shrink-0 shadow-sm"><i class="fa-solid fa-download"></i><span>تنزيل</span></button>`
-                : `<button id="dl-btn-${file.id}" onclick="downloadChunkedFile('${file.id}', '${safeName}')" class="bubble-btn bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shrink-0 shadow-sm"><i class="fa-solid fa-bolt text-sage"></i><span>تنزيل</span></button>`;
+                ? `<button onclick="downloadImage('${file.fileUrl}', '${safeName}')" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-download"></i><span>تنزيل</span></button>`
+                : `<button id="dl-btn-${file.id}" onclick="downloadChunkedFile('${file.id}', '${safeName}')" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-bolt text-sage"></i><span>تنزيل</span></button>`;
 
             const archiveActionsHTML = isArchive ? `
                 <div class="flex items-center gap-2 pt-2.5 border-t border-charcoal/10">
-                    <button onclick="restoreArchivedFile('${file.id}', '${safeName}')"
-                        class="bubble-btn flex-1 bg-sage/15 hover:bg-sage text-sageDark hover:text-white border border-sage/30 text-xs font-extrabold py-2.5 px-3 rounded-full transition-all flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-rotate-left text-[11px]"></i>
-                        <span>استرداد للوارد</span>
-                    </button>
+                    ${downloadBtn}
                     <button onclick="confirmDeleteFile('${file.id}', '${safeName}')"
                         class="bubble-btn flex-1 bg-roseSoft/12 hover:bg-roseSoft text-roseSoft hover:text-white border border-roseSoft/30 text-xs font-extrabold py-2.5 px-3 rounded-full transition-all flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-trash-can text-[11px]"></i>
@@ -2481,7 +2477,7 @@
                                 <span class="text-xs font-bold text-ink truncate block">${otherUser.name}</span>
                             </div>
                         </div>
-                        ${downloadBtn}
+                        ${isArchive ? '' : downloadBtn}
                     </div>
                     ${archiveActionsHTML}
                 </div>
@@ -2501,7 +2497,7 @@
             if (archiveHint && archiveHintText) {
                 if (archived.length > 0) {
                     archiveHint.classList.remove('hidden');
-                    archiveHintText.textContent = `يوجد ${archived.length} ملف أقدم في استرداد الوارد`;
+                    archiveHintText.textContent = `يوجد ${archived.length} ملف في باقي الملفات الواردة`;
                 } else {
                     archiveHint.classList.add('hidden');
                 }
@@ -2519,7 +2515,7 @@
                             <i class="fa-solid fa-inbox text-xl"></i>
                         </div>
                         <h3 class="text-sm font-black text-ink mb-1">${searchQ ? 'لا توجد نتائج مطابقة' : 'صندوق الوارد فارغ حالياً'}</h3>
-                        <p class="text-xs text-inkMuted max-w-xs">الملفات السحابية ستظهر هنا (آخر 7 ملفات)، أما ملفات P2P فتُستلم مباشرة على جهازك.</p>
+                        <p class="text-xs text-inkMuted max-w-xs">الملفات السحابية ستظهر هنا (آخر 4 ملفات)، أما ملفات P2P فتُستلم مباشرة على جهازك.</p>
                     </div>
                 `;
                 return;
@@ -2553,8 +2549,8 @@
                         <div class="w-14 h-14 bg-white/80 rounded-2xl flex items-center justify-center mb-3 border border-white text-inkMuted shadow-sm">
                             <i class="fa-solid fa-clock-rotate-left text-xl"></i>
                         </div>
-                        <h3 class="text-sm font-black text-ink mb-1">${searchQ ? 'لا توجد نتائج مطابقة' : 'لا توجد ملفات في استرداد الوارد'}</h3>
-                        <p class="text-xs text-inkMuted max-w-xs">تُنقل هنا تلقائياً الملفات الأقدم عندما يتجاوز صندوق الوارد 7 ملفات.</p>
+                        <h3 class="text-sm font-black text-ink mb-1">${searchQ ? 'لا توجد نتائج مطابقة' : 'لا توجد ملفات إضافية حالياً'}</h3>
+                        <p class="text-xs text-inkMuted max-w-xs">تظهر هنا تلقائياً باقي الملفات الواردة عندما يتجاوز صندوق الوارد 4 ملفات.</p>
                     </div>
                 `;
                 return;
@@ -2568,18 +2564,6 @@
                     : '';
                 container.insertAdjacentHTML('beforeend', `<div class="flex flex-col">${buildFileCardHTML(file, true, true)}${dividerHTML}</div>`);
             });
-        };
-
-        window.restoreArchivedFile = async (msgId, fileName) => {
-            try {
-                await updateDoc(doc(db, MESSAGES_PATH, msgId), {
-                    timestamp: serverTimestamp()
-                });
-                showToast(`تم استرداد "${fileName}" إلى صندوق الوارد بنجاح!`, 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('تعذر استرداد الملف، حاول مجدداً', 'error');
-            }
         };
 
         window.confirmDeleteFile = (msgId, fileName) => {

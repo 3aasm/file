@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
+َ
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
@@ -885,8 +885,17 @@
             iceServers: [
                 { urls: "stun:stun.l.google.com:19302" },
                 { urls: "stun:stun1.l.google.com:19302" },
-                { urls: "stun:stun2.l.google.com:19302" },
-                { urls: "stun:stun.cloudflare.com:3478" }
+                { urls: "stun:stun.cloudflare.com:3478" },
+                { urls: "stun:openrelay.metered.ca:80" },
+                {
+                    urls: [
+                        "turn:openrelay.metered.ca:80",
+                        "turn:openrelay.metered.ca:443",
+                        "turn:openrelay.metered.ca:443?transport=tcp"
+                    ],
+                    username: "openrelayproject",
+                    credential: "openrelayproject"
+                }
             ]
         };
 
@@ -1884,8 +1893,14 @@
                     if (!activeSendPC) return;
                     if (activeSendPC.connectionState === 'failed') {
                         if (!isP2PSendCancelled) {
-                            showToast('تعذر الربط المباشر بسبب جدار حماية الشبكة. جرب الوضع السحابي أو نفس شبكة Wi-Fi.', 'error');
                             cleanupP2PSender(true);
+                            // تحويل تلقائي ذكي للوضع السحابي للملفات حتى 100MB حتى لا يتوقف الإرسال
+                            if (file.size <= 100 * 1024 * 1024) {
+                                showToast('تعذر الربط المباشر، جاري التحويل تلقائياً للنقل السحابي...', 'info');
+                                startCloudChunkedSend(recipientId, file);
+                            } else {
+                                showToast('تعذر الربط المباشر بسبب جدار حماية الشبكة. جرب توصيل الجهازين على نفس Wi-Fi.', 'error');
+                            }
                         }
                     }
                 };
@@ -1893,7 +1908,8 @@
                 const offer = await activeSendPC.createOffer();
                 await activeSendPC.setLocalDescription(offer);
 
-                // حفظ إشارة الربط مع العناوين التي تم جمعها مسبقاً في Firestore
+                // حفظ نسخة العناوين الأولية ثم إرسال أي عناوين (srflx / relay) وصلت أثناء انتظار setDoc
+                const initialOfferCands = [...bufferedOfferCands];
                 await setDoc(sessionRef, {
                     senderId: myUser.uid,
                     senderName: myUser.name || 'صديق',
@@ -1905,12 +1921,22 @@
                     mimeType: file.type || 'application/octet-stream',
                     offer: JSON.stringify(offer),
                     answer: null,
-                    offerCandidates: [...bufferedOfferCands],
+                    offerCandidates: initialOfferCands,
                     answerCandidates: [],
                     status: 'ringing',
                     createdAt: Date.now()
                 });
                 sessionDocCreated = true;
+
+                // تفريغ العناوين الخارجية (Public IP / TURN) التي تم جمعها أثناء حفظ الجلسة
+                if (bufferedOfferCands.length > initialOfferCands.length) {
+                    const lateCands = bufferedOfferCands.slice(initialOfferCands.length);
+                    try {
+                        await updateDoc(sessionRef, {
+                            offerCandidates: arrayUnion(...lateCands)
+                        });
+                    } catch (e) {}
+                }
 
                 // الاستماع لقبول أو رفض المستلم
                 activeSendUnsub = onSnapshot(sessionRef, async (snap) => {
@@ -2115,6 +2141,14 @@
                 const processedOfferCands = new Set();
 
                 activeRecvPC = new RTCPeerConnection(ICE_CONFIG);
+
+                activeRecvPC.onconnectionstatechange = () => {
+                    if (!activeRecvPC) return;
+                    if (activeRecvPC.connectionState === 'failed') {
+                        showToast('انقطع الاتصال المباشر بسبب جدار حماية الشبكة.', 'error');
+                        closeP2PIncomingModal();
+                    }
+                };
 
                 activeRecvPC.onicecandidate = async (event) => {
                     if (event.candidate) {

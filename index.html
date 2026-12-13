@@ -877,14 +877,16 @@
         // =========================================================================
         // ==================== إعدادات محرك WebRTC P2P الفائق ====================
         // =========================================================================
-        const P2P_CHUNK_SIZE = 64 * 1024;            // 64 KB لكل حزمة ثنائية (مثالي لـ WebRTC)
-        const P2P_MAX_BUFFER = 1024 * 1024;          // 1 MB سقف الذاكرة المؤقتة لمنع التشنج
-        const P2P_LOW_BUFFER = 256 * 1024;           // 256 KB عتبة الاستئناف
+        const P2P_CHUNK_SIZE = 16 * 1024;            // 16 KB متوافق 100% مع iOS و Android وسريع جداً
+        const P2P_MAX_BUFFER = 512 * 1024;           // 512 KB سقف الذاكرة المؤقتة لمنع تشنج الهاتف
+        const P2P_LOW_BUFFER = 128 * 1024;           // 128 KB عتبة الاستئناف
         const ICE_CONFIG = {
+            iceCandidatePoolSize: 10,
             iceServers: [
                 { urls: "stun:stun.l.google.com:19302" },
                 { urls: "stun:stun1.l.google.com:19302" },
-                { urls: "stun:stun2.l.google.com:19302" }
+                { urls: "stun:stun2.l.google.com:19302" },
+                { urls: "stun:stun.cloudflare.com:3478" }
             ]
         };
 
@@ -1402,7 +1404,8 @@
             onSnapshot(incomingP2PQuery, (snapshot) => {
                 snapshot.forEach(docSnap => {
                     const session = { ...docSnap.data(), id: docSnap.id };
-                    const isFresh = session.createdAt && (Date.now() - session.createdAt < 120000); // أقل من دقيقتين
+                    // استخدام القيمة المطلقة (5 دقائق) لتجنب فشل الاستلام عند اختلاف الساعة بين الهاتف والجهاز الآخر
+                    const isFresh = session.createdAt && (Math.abs(Date.now() - session.createdAt) < 300000);
 
                     if (session.status === 'ringing' && isFresh && !incomingSessionData && !ignoredSessionIds.has(session.id)) {
                         openP2PIncomingModal(session);
@@ -1832,45 +1835,35 @@
 
             try {
                 const processedAnswerCands = new Set();
+                const pendingAnswerCands = [];
+                const bufferedOfferCands = [];
+                let sessionDocCreated = false;
+
+                // إنشاء مرجع الجلسة محلياً أولاً قبل بدء جمع عناوين الشبكة (ICE)
+                const sessionRef = doc(collection(db, P2P_SESSIONS_PATH));
+                activeSendSessionId = sessionRef.id;
+
                 activeSendPC = new RTCPeerConnection(ICE_CONFIG);
+
+                // تسجيل مستمع ICE Candidates قبل createOffer و setLocalDescription حتى لا تضيع عناوين الهاتف
+                activeSendPC.onicecandidate = async (event) => {
+                    if (!event.candidate || !activeSendSessionId) return;
+                    const candStr = JSON.stringify(event.candidate.toJSON());
+                    if (!sessionDocCreated) {
+                        bufferedOfferCands.push(candStr);
+                    } else {
+                        try {
+                            await updateDoc(sessionRef, {
+                                offerCandidates: arrayUnion(candStr)
+                            });
+                        } catch (e) {}
+                    }
+                };
 
                 // إنشاء قناة البيانات الفائقة
                 activeSendDC = activeSendPC.createDataChannel('flowHyperP2P', { ordered: true });
                 activeSendDC.binaryType = 'arraybuffer';
                 activeSendDC.bufferedAmountLowThreshold = P2P_LOW_BUFFER;
-
-                const offer = await activeSendPC.createOffer();
-                await activeSendPC.setLocalDescription(offer);
-
-                // حفظ إشارة الربط فقط في Firestore (حجمها بضعة كيلوبايتات مجانية وتُحذف فوراً بعد الانتهاء)
-                const sessionRef = await addDoc(collection(db, P2P_SESSIONS_PATH), {
-                    senderId: myUser.uid,
-                    senderName: myUser.name || 'صديق',
-                    senderAvatar: myUser.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest',
-                    receiverId: recipientId,
-                    fileName: file.name,
-                    fileSize: file.size,
-                    fileSizeStr: formatFileSize(file.size),
-                    mimeType: file.type || 'application/octet-stream',
-                    offer: JSON.stringify(offer),
-                    answer: null,
-                    offerCandidates: [],
-                    answerCandidates: [],
-                    status: 'ringing',
-                    createdAt: Date.now()
-                });
-                activeSendSessionId = sessionRef.id;
-
-                // إرسال ICE Candidates عبر Firestore
-                activeSendPC.onicecandidate = async (event) => {
-                    if (event.candidate && activeSendSessionId) {
-                        try {
-                            await updateDoc(sessionRef, {
-                                offerCandidates: arrayUnion(JSON.stringify(event.candidate.toJSON()))
-                            });
-                        } catch (e) {}
-                    }
-                };
 
                 // عند فتح القناة المباشرة يبدأ ضخ الملف بسرعة الشبكة القصوى!
                 activeSendDC.onopen = async () => {
@@ -1889,13 +1882,35 @@
 
                 activeSendPC.onconnectionstatechange = () => {
                     if (!activeSendPC) return;
-                    if (activeSendPC.connectionState === 'failed' || activeSendPC.connectionState === 'disconnected') {
+                    if (activeSendPC.connectionState === 'failed') {
                         if (!isP2PSendCancelled) {
-                            showToast('تعذر إكمال الاتصال المباشر بين الجهازين.', 'error');
+                            showToast('تعذر الربط المباشر بسبب جدار حماية الشبكة. جرب الوضع السحابي أو نفس شبكة Wi-Fi.', 'error');
                             cleanupP2PSender(true);
                         }
                     }
                 };
+
+                const offer = await activeSendPC.createOffer();
+                await activeSendPC.setLocalDescription(offer);
+
+                // حفظ إشارة الربط مع العناوين التي تم جمعها مسبقاً في Firestore
+                await setDoc(sessionRef, {
+                    senderId: myUser.uid,
+                    senderName: myUser.name || 'صديق',
+                    senderAvatar: myUser.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest',
+                    receiverId: recipientId,
+                    fileName: file.name,
+                    fileSize: file.size,
+                    fileSizeStr: formatFileSize(file.size),
+                    mimeType: file.type || 'application/octet-stream',
+                    offer: JSON.stringify(offer),
+                    answer: null,
+                    offerCandidates: [...bufferedOfferCands],
+                    answerCandidates: [],
+                    status: 'ringing',
+                    createdAt: Date.now()
+                });
+                sessionDocCreated = true;
 
                 // الاستماع لقبول أو رفض المستلم
                 activeSendUnsub = onSnapshot(sessionRef, async (snap) => {
@@ -1912,16 +1927,27 @@
                         stageText.innerHTML = '<i class="fa-solid fa-link text-accent"></i> تم القبول! جاري فتح القناة المباشرة...';
                         try {
                             await activeSendPC.setRemoteDescription(new RTCSessionDescription(JSON.parse(data.answer)));
-                        } catch (e) { console.error(e); }
-                    }
-
-                    if (Array.isArray(data.answerCandidates) && activeSendPC.remoteDescription) {
-                        for (const cStr of data.answerCandidates) {
-                            if (!processedAnswerCands.has(cStr)) {
-                                processedAnswerCands.add(cStr);
+                            // تفريغ أي ICE Candidates وصلت أثناء تهيئة الاتصال
+                            while (pendingAnswerCands.length > 0) {
+                                const cStr = pendingAnswerCands.shift();
                                 try {
                                     await activeSendPC.addIceCandidate(new RTCIceCandidate(JSON.parse(cStr)));
                                 } catch (e) {}
+                            }
+                        } catch (e) { console.error(e); }
+                    }
+
+                    if (Array.isArray(data.answerCandidates)) {
+                        for (const cStr of data.answerCandidates) {
+                            if (!processedAnswerCands.has(cStr)) {
+                                processedAnswerCands.add(cStr);
+                                if (activeSendPC.remoteDescription) {
+                                    try {
+                                        await activeSendPC.addIceCandidate(new RTCIceCandidate(JSON.parse(cStr)));
+                                    } catch (e) {}
+                                } else {
+                                    pendingAnswerCands.push(cStr);
+                                }
                             }
                         }
                     }
@@ -1929,7 +1955,11 @@
 
             } catch (err) {
                 console.error('P2P Send Init Error:', err);
-                showToast('حدث خطأ أثناء تهيئة الاتصال المباشر.', 'error');
+                if (err.code === 'permission-denied') {
+                    showToast('صلاحيات Firestore تمنع مجموعة p2p_sessions! قم بتفعيلها أو استخدم الوضع السحابي.', 'error');
+                } else {
+                    showToast('حدث خطأ أثناء تهيئة الاتصال المباشر، جرب الوضع السحابي.', 'error');
+                }
                 cleanupP2PSender(true);
             }
         }
@@ -2141,6 +2171,19 @@
                 };
 
                 await activeRecvPC.setRemoteDescription(new RTCSessionDescription(JSON.parse(incomingSessionData.offer)));
+
+                // إضافة عناوين الشبكة (offerCandidates) الموجودة مسبقاً فور قبول العرض
+                if (Array.isArray(incomingSessionData.offerCandidates)) {
+                    for (const cStr of incomingSessionData.offerCandidates) {
+                        if (!processedOfferCands.has(cStr)) {
+                            processedOfferCands.add(cStr);
+                            try {
+                                await activeRecvPC.addIceCandidate(new RTCIceCandidate(JSON.parse(cStr)));
+                            } catch (e) {}
+                        }
+                    }
+                }
+
                 const answer = await activeRecvPC.createAnswer();
                 await activeRecvPC.setLocalDescription(answer);
 
@@ -2336,7 +2379,9 @@
                     });
 
                     let completedChunks = 0;
-                    const MAX_CONCURRENT = 30;
+                    // ضبط عدد القنوات المتزامنة للهواتف لمنع تعليق الشبكة أو الذاكرة
+                    const isMobileDevice = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+                    const MAX_CONCURRENT = isMobileDevice ? 8 : 20;
                     let currentIndex = 0;
 
                     async function uploadWorker() {

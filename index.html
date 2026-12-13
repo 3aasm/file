@@ -25,6 +25,14 @@
     <link rel="apple-touch-icon" sizes="120x120" href="./123.png?v=3">
     <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./123.png?v=3">
 
+    <!-- تسريع الاتصال المسبق بالخوادم والخطوط وقاعدة البيانات -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
     <!-- توليد ملف Manifest ديناميكي بروابط مطلقة لضمان ظهور الأيقونة في PWA -->
     <script>
         (function () {
@@ -108,32 +116,38 @@
 
     <style>
         html {
-            height: 100%;
+            min-height: 100%;
             width: 100%;
             margin: 0;
             padding: 0;
-            overflow: hidden;
+            background-color: #ECE8DF;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        html.dark {
+            background-color: #121417;
         }
 
         body {
-            position: fixed;
-            inset: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
             width: 100%;
-            height: 100%;
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
             background: linear-gradient(155deg, #F1EDE5 0%, #ECE8DF 48%, #E3DED4 100%);
+            background-attachment: fixed;
             color: #1E2022;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: visible;
         }
 
-        /* منطقة التمرير الرئيسية المتوافقة تماماً مع وضع التطبيق في الآيفون */
+        /* منطقة المحتوى الرئيسية بتمرير أصلي متوافق تماماً مع وضع التطبيق في الآيفون */
         .main-scroll-area {
-            min-height: 0;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-y: contain;
-            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 24px)) !important;
+            width: 100%;
+            padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 24px)) !important;
         }
 
         /* Ambient Soft Sage & Ivory Radial Glows */
@@ -616,6 +630,31 @@
             animation: p2pPulse 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
         }
 
+        /* وميض بطاقات التحميل السريعة (Skeleton Shimmer) */
+        .skeleton-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skeleton-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+            animation: shimmerSlide 1.25s infinite;
+        }
+
+        html.dark .skeleton-shimmer::after {
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 50%, transparent 100%);
+        }
+
+        @keyframes shimmerSlide {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
         /* ==================== الخطوط الفاصلة الملونة بين الأقسام والملفات ==================== */
         .section-divider {
             position: relative;
@@ -897,7 +936,7 @@
 
     <!-- ==================== شاشة التحميل الأولية ==================== -->
     <div id="loading-screen"
-        class="fixed inset-0 bg-[#ECE8DF] z-[120] flex flex-col items-center justify-center transition-opacity duration-500">
+        class="fixed inset-0 bg-[#ECE8DF] z-[120] flex flex-col items-center justify-center transition-opacity duration-300">
         <div class="flex items-center gap-3 mb-3">
             <h1 class="text-4xl font-black tracking-tight text-charcoal">FLOW</h1>
             <div class="w-11 h-11 rounded-2xl bg-charcoal text-[#ECE8DF] flex items-center justify-center shadow-lg overflow-hidden">
@@ -1430,7 +1469,7 @@
     <!-- ========================================================================= -->
     <!-- ==================== منطقة المحتوى الرئيسية (بدون شريط سفلي) ============== -->
     <!-- ========================================================================= -->
-    <main class="main-scroll-area relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 pt-5">
+    <main class="main-scroll-area relative z-10 flex-1 px-4 sm:px-6 pt-5">
         <div class="max-w-3xl mx-auto w-full space-y-7">
 
             <!-- =================================================================== -->
@@ -1725,6 +1764,9 @@
             </section>
 
         </div>
+
+        <!-- مسافة أمان سفلية فعلية تمنع ارتداد آخر عنصر في تطبيق الآيفون (iOS PWA) -->
+        <div class="w-full shrink-0 pointer-events-none" style="height: calc(4.5rem + env(safe-area-inset-bottom, 34px));" aria-hidden="true"></div>
     </main>
 
     <!-- ==================== البرمجة ومحرك النقل الفائق P2P + Cloud ==================== -->
@@ -1732,7 +1774,8 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import {
-            getFirestore, collection, doc, setDoc, getDoc, getDocs,
+            getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+            collection, doc, setDoc, getDoc, getDocs,
             onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp,
             arrayUnion, query, where
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1750,12 +1793,23 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+
+        // تفعيل التخزين المؤقت المحلي (IndexedDB) لتحميل فوري للملفات والأصدقاء
+        let db;
+        try {
+            db = initializeFirestore(app, {
+                localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+            });
+        } catch (e) {
+            db = getFirestore(app);
+        }
 
         let myUser = null;
         let usersData = [];
         let connectionsData = [];
         let transfersData = [];
+        let hasLoadedTransfers = false;
+        let activeDataUnsubs = [];
         let currentPage = 'home';
         let selectedFile = null;
         let authMode = 'login';
@@ -2135,19 +2189,84 @@
             return (bytes / 1024).toFixed(1) + ' KB';
         }
 
-        // ==================== مراقبة حالة المصادقة ====================
+        function getCachedUserProfile(uid) {
+            try {
+                const raw = localStorage.getItem(`flow_profile_${uid}`);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        function saveCachedUserProfile(uid, profile) {
+            try {
+                localStorage.setItem(`flow_profile_${uid}`, JSON.stringify({
+                    uid,
+                    name: profile.name || '',
+                    avatar: profile.avatar || '',
+                    shortId: profile.shortId || ''
+                }));
+            } catch (e) {}
+        }
+
+        function stopDataListeners() {
+            activeDataUnsubs.forEach(unsub => {
+                try { unsub(); } catch (e) {}
+            });
+            activeDataUnsubs = [];
+        }
+
+        function syncSavedAccountRecord(profile) {
+            if (pendingSaveCredentials && pendingSaveCredentials.shouldSave) {
+                saveAccountToDevice({
+                    name: profile.name || pendingSaveCredentials.name,
+                    pass: pendingSaveCredentials.pass,
+                    avatar: profile.avatar,
+                    shortId: profile.shortId
+                });
+                pendingSaveCredentials = null;
+            } else {
+                const existingSaved = getSavedAccounts();
+                const matched = existingSaved.find(a => a.name.toLowerCase() === (profile.name || '').toLowerCase());
+                if (matched) {
+                    saveAccountToDevice({
+                        name: profile.name,
+                        pass: matched.pass,
+                        avatar: profile.avatar,
+                        shortId: profile.shortId
+                    });
+                }
+            }
+        }
+
+        // ==================== مراقبة حالة المصادقة (فتح فوري عبر الكاش المحلي) ====================
         onAuthStateChanged(auth, async (user) => {
             const loading = document.getElementById('loading-screen');
             const setupModal = document.getElementById('setup-modal');
 
             if (user) {
-                try {
-                    const userRef = doc(db, USERS_PATH, user.uid);
-                    const userSnap = await getDoc(userRef);
+                const userRef = doc(db, USERS_PATH, user.uid);
+                const cachedProfile = getCachedUserProfile(user.uid);
+                let startedFromCache = false;
 
+                // فتح التطبيق فوراً بدون انتظار السيرفر إذا كان الملف الشخصي محفوظاً محلياً
+                if (cachedProfile && cachedProfile.name) {
+                    startedFromCache = true;
+                    myUser = { ...cachedProfile, uid: user.uid };
                     loading.classList.add('opacity-0', 'pointer-events-none');
                     setupModal.classList.add('hidden');
                     setupModal.classList.remove('flex');
+                    syncSavedAccountRecord(myUser);
+                    updateMyProfileUI();
+                    startDataListeners();
+                }
+
+                try {
+                    const userSnap = await getDoc(userRef);
+
+                    if (!startedFromCache) {
+                        loading.classList.add('opacity-0', 'pointer-events-none');
+                        setupModal.classList.add('hidden');
+                        setupModal.classList.remove('flex');
+                    }
 
                     if (userSnap.exists()) {
                         myUser = { ...userSnap.data(), uid: user.uid };
@@ -2156,38 +2275,32 @@
                             await updateDoc(userRef, { shortId: myUser.shortId });
                         }
 
-                        if (pendingSaveCredentials && pendingSaveCredentials.shouldSave) {
-                            saveAccountToDevice({
-                                name: myUser.name || pendingSaveCredentials.name,
-                                pass: pendingSaveCredentials.pass,
-                                avatar: myUser.avatar,
-                                shortId: myUser.shortId
-                            });
-                            pendingSaveCredentials = null;
-                        } else {
-                            const existingSaved = getSavedAccounts();
-                            const matched = existingSaved.find(a => a.name.toLowerCase() === (myUser.name || '').toLowerCase());
-                            if (matched) {
-                                saveAccountToDevice({
-                                    name: myUser.name,
-                                    pass: matched.pass,
-                                    avatar: myUser.avatar,
-                                    shortId: myUser.shortId
-                                });
-                            }
-                        }
-
+                        saveCachedUserProfile(user.uid, myUser);
+                        syncSavedAccountRecord(myUser);
                         updateMyProfileUI();
-                        startDataListeners();
+
+                        if (!startedFromCache) {
+                            startDataListeners();
+                        }
                     } else {
+                        stopDataListeners();
+                        try { localStorage.removeItem(`flow_profile_${user.uid}`); } catch (e) {}
                         setupModal.classList.remove('hidden');
                         setupModal.classList.add('flex');
                         showSavedAccountsView();
                     }
                 } catch (error) {
-                    showToast('تعذر الاتصال بالخادم، تحقق من الإنترنت', 'error');
+                    if (!startedFromCache) {
+                        loading.classList.add('opacity-0', 'pointer-events-none');
+                        showToast('تعذر الاتصال بالخادم، تحقق من الإنترنت', 'error');
+                    }
                 }
             } else {
+                stopDataListeners();
+                myUser = null;
+                transfersData = [];
+                connectionsData = [];
+                hasLoadedTransfers = false;
                 loading.classList.add('opacity-0', 'pointer-events-none');
                 setupModal.classList.remove('hidden');
                 setupModal.classList.add('flex');
@@ -2196,37 +2309,34 @@
         });
 
         window.logoutUser = () => {
+            stopDataListeners();
             signOut(auth);
             showToast('تم تسجيل الخروج بنجاح', 'info');
         };
 
-        // ==================== التسجيل والدخول (مع أنميشن الفقاعة المنزلقة) ====================
+        // ==================== التسجيل والدخول ====================
         window.switchAuthTab = (mode) => {
             authMode = mode;
             const track = document.getElementById('auth-switch-track');
             const btnLogin = document.getElementById('btn-auth-login');
             const btnRegister = document.getElementById('btn-auth-register');
-            const btnSubmitText = document.getElementById('auth-btn-text');
-            const btnSubmit = document.getElementById('auth-submit-btn');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const btnSubmit = document.getElementById('auth-btn-text');
 
             if (mode === 'login') {
-                track.classList.remove('is-register');
-                btnLogin.classList.add('text-white', 'font-black');
-                btnLogin.classList.remove('text-inkMuted', 'hover:text-ink', 'font-bold');
-                btnRegister.classList.remove('text-white', 'font-black');
-                btnRegister.classList.add('text-inkMuted', 'hover:text-ink', 'font-bold');
-                btnSubmitText.innerText = 'دخول للحساب';
-                btnSubmit.classList.remove('bg-sage', 'hover:bg-sageDark');
-                btnSubmit.classList.add('bg-charcoal', 'hover:bg-charcoalSoft');
+                track?.classList.remove('is-register');
+                btnLogin.className = 'relative z-10 py-2.5 px-3 rounded-full text-xs sm:text-sm font-black transition-colors text-white flex items-center justify-center gap-1.5';
+                btnRegister.className = 'relative z-10 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-colors text-inkMuted hover:text-ink flex items-center justify-center gap-1.5';
+                submitBtn.classList.remove('bg-sage', 'hover:bg-sageDark');
+                submitBtn.classList.add('bg-charcoal', 'hover:bg-charcoalSoft');
+                btnSubmit.innerText = 'دخول للحساب';
             } else {
-                track.classList.add('is-register');
-                btnRegister.classList.add('text-white', 'font-black');
-                btnRegister.classList.remove('text-inkMuted', 'hover:text-ink', 'font-bold');
-                btnLogin.classList.remove('text-white', 'font-black');
-                btnLogin.classList.add('text-inkMuted', 'hover:text-ink', 'font-bold');
-                btnSubmitText.innerText = 'إنشاء حساب جديد';
-                btnSubmit.classList.remove('bg-charcoal', 'hover:bg-charcoalSoft');
-                btnSubmit.classList.add('bg-sage', 'hover:bg-sageDark');
+                track?.classList.add('is-register');
+                btnRegister.className = 'relative z-10 py-2.5 px-3 rounded-full text-xs sm:text-sm font-black transition-colors text-white flex items-center justify-center gap-1.5';
+                btnLogin.className = 'relative z-10 py-2.5 px-3 rounded-full text-xs sm:text-sm font-bold transition-colors text-inkMuted hover:text-ink flex items-center justify-center gap-1.5';
+                submitBtn.classList.remove('bg-charcoal', 'hover:bg-charcoalSoft');
+                submitBtn.classList.add('bg-sage', 'hover:bg-sageDark');
+                btnSubmit.innerText = 'إنشاء حساب جديد';
             }
         };
 
@@ -2349,11 +2459,15 @@
             if (targetId === 'contacts') renderContactsPage();
         };
 
-        // ==================== الاستماع للبيانات + P2P ====================
+        // ==================== الاستماع للبيانات + P2P (استعلامات مخصصة سريعة) ====================
         function startDataListeners() {
             if (!myUser) return;
+            stopDataListeners();
+            hasLoadedTransfers = false;
+            renderInboxGrid();
 
-            onSnapshot(collection(db, USERS_PATH), (snapshot) => {
+            // 1. قائمة المستخدمين
+            const unsubUsers = onSnapshot(collection(db, USERS_PATH), (snapshot) => {
                 usersData = [];
                 snapshot.forEach(docSnap => {
                     if (docSnap.id !== myUser.uid) usersData.push({ ...docSnap.data(), uid: docSnap.id });
@@ -2362,17 +2476,24 @@
                 if (!document.getElementById('recipient-modal').classList.contains('hidden')) {
                     renderRecipientModalList();
                 }
+                if (hasLoadedTransfers) {
+                    renderInboxGrid();
+                    if (currentPage === 'outbox') renderOutboxGrid();
+                    if (currentPage === 'archive') renderArchiveGrid();
+                }
             }, (err) => console.error(err));
+            activeDataUnsubs.push(unsubUsers);
 
-            onSnapshot(collection(db, CONNECTIONS_PATH), (snapshot) => {
-                connectionsData = [];
+            // 2. طلبات الصداقة والأصدقاء (جلب علاقات حسابك فقط بدلاً من كل المستخدمين)
+            const sentConnsMap = new Map();
+            const recvConnsMap = new Map();
+
+            const syncConnections = () => {
+                const merged = new Map([...sentConnsMap, ...recvConnsMap]);
+                connectionsData = Array.from(merged.values());
                 let pendingCount = 0;
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    if (data.senderId === myUser.uid || data.receiverId === myUser.uid) {
-                        connectionsData.push({ ...data, id: docSnap.id });
-                        if (data.receiverId === myUser.uid && data.status === 'pending') pendingCount++;
-                    }
+                connectionsData.forEach(data => {
+                    if (data.receiverId === myUser.uid && data.status === 'pending') pendingCount++;
                 });
 
                 const flipDot = document.getElementById('flip-pending-dot');
@@ -2401,31 +2522,71 @@
                 if (!document.getElementById('recipient-modal').classList.contains('hidden')) {
                     renderRecipientModalList();
                 }
-            }, (err) => console.error(err));
+            };
 
-            onSnapshot(collection(db, MESSAGES_PATH), (snapshot) => {
-                transfersData = [];
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    if (data.type === 'image' || data.type === 'file' || data.type === 'file_chunked') {
-                        transfersData.push({ ...data, id: docSnap.id });
-                    }
-                });
+            const qConnSent = query(collection(db, CONNECTIONS_PATH), where('senderId', '==', myUser.uid));
+            const qConnRecv = query(collection(db, CONNECTIONS_PATH), where('receiverId', '==', myUser.uid));
+
+            activeDataUnsubs.push(onSnapshot(qConnSent, (snapshot) => {
+                sentConnsMap.clear();
+                snapshot.forEach(docSnap => sentConnsMap.set(docSnap.id, { ...docSnap.data(), id: docSnap.id }));
+                syncConnections();
+            }, (err) => console.error(err)));
+
+            activeDataUnsubs.push(onSnapshot(qConnRecv, (snapshot) => {
+                recvConnsMap.clear();
+                snapshot.forEach(docSnap => recvConnsMap.set(docSnap.id, { ...docSnap.data(), id: docSnap.id }));
+                syncConnections();
+            }, (err) => console.error(err)));
+
+            // 3. ملفات حسابك فقط (الوارد + الصادر) بدلاً من تحميل ملفات كل مستخدمي الموقع!
+            const inboxMap = new Map();
+            const outboxMap = new Map();
+
+            const syncTransfers = () => {
+                const merged = new Map([...inboxMap, ...outboxMap]);
+                transfersData = Array.from(merged.values());
                 transfersData.sort((a, b) => {
                     const tA = a.timestamp ? a.timestamp.toMillis() : Date.now();
                     const tB = b.timestamp ? b.timestamp.toMillis() : Date.now();
                     return tB - tA;
                 });
 
+                hasLoadedTransfers = true;
                 updateCountsUI();
                 renderInboxGrid();
                 if (currentPage === 'outbox') renderOutboxGrid();
                 if (currentPage === 'archive') renderArchiveGrid();
-            }, (err) => console.error(err));
+            };
 
-            // الاستماع الفوري لطلبات النقل المباشر (P2P)
+            const qInbox = query(collection(db, MESSAGES_PATH), where('receiverId', '==', myUser.uid));
+            const qOutbox = query(collection(db, MESSAGES_PATH), where('senderId', '==', myUser.uid));
+
+            activeDataUnsubs.push(onSnapshot(qInbox, (snapshot) => {
+                inboxMap.clear();
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.type === 'image' || data.type === 'file' || data.type === 'file_chunked') {
+                        inboxMap.set(docSnap.id, { ...data, id: docSnap.id });
+                    }
+                });
+                syncTransfers();
+            }, (err) => console.error(err)));
+
+            activeDataUnsubs.push(onSnapshot(qOutbox, (snapshot) => {
+                outboxMap.clear();
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.type === 'image' || data.type === 'file' || data.type === 'file_chunked') {
+                        outboxMap.set(docSnap.id, { ...data, id: docSnap.id });
+                    }
+                });
+                syncTransfers();
+            }, (err) => console.error(err)));
+
+            // 4. الاستماع الفوري لطلبات النقل المباشر (P2P)
             const incomingP2PQuery = query(collection(db, P2P_SESSIONS_PATH), where('receiverId', '==', myUser.uid));
-            onSnapshot(incomingP2PQuery, (snapshot) => {
+            activeDataUnsubs.push(onSnapshot(incomingP2PQuery, (snapshot) => {
                 snapshot.forEach(docSnap => {
                     const session = { ...docSnap.data(), id: docSnap.id };
                     const isFresh = session.createdAt && (Math.abs(Date.now() - session.createdAt) < 300000);
@@ -2437,7 +2598,7 @@
                         closeP2PIncomingModal();
                     }
                 });
-            }, (err) => console.error('P2P listener error:', err));
+            }, (err) => console.error('P2P listener error:', err)));
         }
 
         const INBOX_VISIBLE_LIMIT = 4;
@@ -2476,6 +2637,31 @@
         // ==================== عرض الملفات (الوارد في الرئيسية + استرداد الوارد + الصادر) ====================
         function escapeAttr(str) {
             return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function buildSkeletonCardsHTML(count = 2) {
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                html += `
+                    <div class="skeleton-shimmer glass-surface rounded-[1.85rem] p-4 flex flex-col gap-3.5 mb-3">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-charcoal/10 shrink-0"></div>
+                            <div class="flex-1 space-y-2">
+                                <div class="h-3.5 w-3/4 rounded-full bg-charcoal/10"></div>
+                                <div class="h-2.5 w-1/2 rounded-full bg-charcoal/10"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-charcoal/10">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-charcoal/10"></div>
+                                <div class="h-2.5 w-20 rounded-full bg-charcoal/10"></div>
+                            </div>
+                            <div class="h-8 w-20 rounded-full bg-charcoal/10"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            return html;
         }
 
         function buildFileCardHTML(file, isInbox, isArchive = false) {
@@ -2563,6 +2749,11 @@
                 return (f.fileName || '').toLowerCase().includes(searchQ);
             });
 
+            if (!hasLoadedTransfers && filesToShow.length === 0) {
+                container.innerHTML = buildSkeletonCardsHTML(2);
+                return;
+            }
+
             if (filesToShow.length === 0) {
                 container.innerHTML = `
                     <div class="col-span-full flex flex-col items-center justify-center py-14 text-center glass-surface rounded-[2rem]">
@@ -2570,7 +2761,7 @@
                             <i class="fa-solid fa-inbox text-xl"></i>
                         </div>
                         <h3 class="text-sm font-black text-ink mb-1">${searchQ ? 'لا توجد نتائج مطابقة' : 'صندوق الوارد فارغ حالياً'}</h3>
-                        <p class="text-xs text-inkMuted max-w-xs">الملفات السحابية ستظهر هنا (آخر 4 ملفات)، أما ملفات P2P فتُستلم مباشرة على جهازك.</p>
+                        <p class="text-xs text-inkMuted max-w-xs">الملفات السحابية ستظهر هنا، أما ملفات P2P فتُستلم مباشرة على جهازك.</p>
                     </div>
                 `;
                 return;
@@ -2597,6 +2788,11 @@
                 if (!searchQ) return true;
                 return (f.fileName || '').toLowerCase().includes(searchQ);
             });
+
+            if (!hasLoadedTransfers && filesToShow.length === 0) {
+                container.innerHTML = buildSkeletonCardsHTML(2);
+                return;
+            }
 
             if (filesToShow.length === 0) {
                 container.innerHTML = `
@@ -2660,6 +2856,11 @@
                 if (!searchQ) return true;
                 return (f.fileName || '').toLowerCase().includes(searchQ);
             });
+
+            if (!hasLoadedTransfers && filesToShow.length === 0) {
+                container.innerHTML = buildSkeletonCardsHTML(2);
+                return;
+            }
 
             if (filesToShow.length === 0) {
                 container.innerHTML = `

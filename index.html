@@ -147,7 +147,11 @@
         /* منطقة المحتوى الرئيسية بتمرير أصلي متوافق تماماً مع وضع التطبيق في الآيفون */
         .main-scroll-area {
             width: 100%;
-            padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 24px)) !important;
+            padding-bottom: 0.75rem !important;
+        }
+
+        .bottom-end-spacer {
+            height: calc(0.85rem + env(safe-area-inset-bottom, 12px));
         }
 
         /* Ambient Soft Sage & Ivory Radial Glows */
@@ -1765,8 +1769,11 @@
 
         </div>
 
-        <!-- مسافة أمان سفلية فعلية تمنع ارتداد آخر عنصر في تطبيق الآيفون (iOS PWA) -->
-        <div class="w-full shrink-0 pointer-events-none" style="height: calc(4.5rem + env(safe-area-inset-bottom, 34px));" aria-hidden="true"></div>
+        <!-- خط قصير ومسافة سفلية قصيرة جداً في نهاية الصفحة لتفادي الارتداد عند النزول للأسفل -->
+        <div class="bottom-end-spacer w-full shrink-0 flex flex-col items-center justify-start pt-2 pointer-events-none"
+            aria-hidden="true">
+            <div class="w-14 h-[2px] rounded-full bg-sage/45"></div>
+        </div>
     </main>
 
     <!-- ==================== البرمجة ومحرك النقل الفائق P2P + Cloud ==================== -->

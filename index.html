@@ -1498,7 +1498,7 @@
                                 <span>إرسال ملف فوري</span>
                             </h2>
                             <p id="transfer-mode-hint" class="text-[11px] text-[#A8BCA9] mt-0.5 font-semibold">
-                                نقل صاروخي 4× (4 قنوات متوازية) • أسرع 4 أضعاف لملفات +100MB في ثوانٍ
+                                نقل صاروخي 4× (4 قنوات متوازية) • يدعم الملفات الكبيرة حتى 500MB في ثوانٍ
                             </p>
                         </div>
                         <span
@@ -1844,6 +1844,7 @@
         const LOCAL_P2P_STORE = 'received_files';
         const localP2PTransfers = new Map();
         const savedP2PSessionIds = new Set();
+        const MAX_CLOUD_FILE_BYTES = 500 * 1024 * 1024; // الحد الأقصى 500 ميجابايت
 
         // =========================================================================
         // ==================== إعدادات محرك WebRTC P2P + الصاروخي 4× ===============
@@ -1913,7 +1914,16 @@
         const fileBlobCache = new Map();
         const inFlightDownloads = new Map();
         const MAX_CACHED_FILES = 6;
+        const MAX_CACHE_TOTAL_BYTES = 350 * 1024 * 1024;
         const MAX_PREFETCH_CHUNKS = 8;
+
+        function getTotalCachedBytes() {
+            let total = 0;
+            for (const entry of fileBlobCache.values()) {
+                total += (entry && entry.size) ? entry.size : 0;
+            }
+            return total;
+        }
 
         function storeInBlobCache(msgId, url, size, name) {
             if (fileBlobCache.has(msgId)) {
@@ -1923,8 +1933,8 @@
                 }
                 fileBlobCache.delete(msgId);
             }
-            fileBlobCache.set(msgId, { url, size, name });
-            while (fileBlobCache.size > MAX_CACHED_FILES) {
+            // تحرير الذاكرة تلقائياً عند تخزين ملفات كبيرة تصل إلى 500MB لحماية الهاتف
+            while (fileBlobCache.size > 0 && (fileBlobCache.size >= MAX_CACHED_FILES || (getTotalCachedBytes() + (size || 0)) > MAX_CACHE_TOTAL_BYTES)) {
                 const oldestKey = fileBlobCache.keys().next().value;
                 const oldest = fileBlobCache.get(oldestKey);
                 if (oldest && oldest.url) {
@@ -1932,6 +1942,7 @@
                 }
                 fileBlobCache.delete(oldestKey);
             }
+            fileBlobCache.set(msgId, { url, size: size || 0, name });
         }
 
         // =========================================================================
@@ -2193,15 +2204,15 @@
                 track.classList.add('is-turbo');
                 btnTurbo.classList.remove('text-white/65', 'font-bold');
                 btnTurbo.classList.add('text-white', 'font-black');
-                hint.textContent = 'نقل صاروخي 4× (4 قنوات متوازية) • أسرع 4 أضعاف لملفات +100MB في ثوانٍ';
-                if (limitLabel) limitLabel.textContent = 'بدون حد للحجم • 4 قنوات اتصال متوازية';
+                hint.textContent = 'نقل صاروخي 4× (4 قنوات متوازية) • يدعم الملفات الكبيرة حتى 500MB في ثوانٍ';
+                if (limitLabel) limitLabel.textContent = 'بدون حد للحجم (حتى 500MB+) • 4 قنوات متوازية';
                 submitText.textContent = 'بدء الإرسال الصاروخي 4×';
                 if (submitIcon) submitIcon.className = 'fa-solid fa-rocket';
             } else if (mode === 'p2p') {
                 track.classList.add('is-p2p');
                 btnP2P.classList.remove('text-white/65', 'font-bold');
                 btnP2P.classList.add('text-white', 'font-black');
-                hint.textContent = 'نقل مباشر P2P • بدون حد للحجم (+100MB في ثوانٍ)';
+                hint.textContent = 'نقل مباشر P2P • بدون حد للحجم (حتى 500MB+ في ثوانٍ)';
                 if (limitLabel) limitLabel.textContent = 'بدون حد للحجم في وضع P2P';
                 submitText.textContent = 'بدء الإرسال المباشر الفائق';
                 if (submitIcon) submitIcon.className = 'fa-solid fa-bolt';
@@ -2209,13 +2220,13 @@
                 track.classList.add('is-cloud');
                 btnCloud.classList.remove('text-white/65', 'font-bold');
                 btnCloud.classList.add('text-white', 'font-black');
-                hint.textContent = 'نقل سحابي سريع v3 (تخزين ثنائي مباشر) • يُحفظ في وارد صديقك (حتى 100MB)';
-                if (limitLabel) limitLabel.textContent = 'الحد الأقصى 100MB للوضع السحابي';
+                hint.textContent = 'نقل سحابي سريع v3 (تخزين ثنائي مباشر) • يُحفظ في وارد صديقك (حتى 500MB)';
+                if (limitLabel) limitLabel.textContent = 'الحد الأقصى 500MB للوضع السحابي';
                 submitText.textContent = 'بدء الإرسال السحابي السريع';
                 if (submitIcon) submitIcon.className = 'fa-solid fa-cloud-arrow-up';
 
-                if (selectedFile && selectedFile.size > 100 * 1024 * 1024) {
-                    showToast('الملف أكبر من 100MB! تم التحويل تلقائياً للنقل الصاروخي 4×.', 'info');
+                if (selectedFile && selectedFile.size > MAX_CLOUD_FILE_BYTES) {
+                    showToast('الملف أكبر من 500MB! تم التحويل تلقائياً للنقل الصاروخي 4×.', 'info');
                     setTransferMode('turbo');
                 }
             }
@@ -3349,8 +3360,8 @@
             const file = e.target.files[0];
             if (!file) return;
 
-            if (transferMode === 'cloud' && file.size > 100 * 1024 * 1024) {
-                showToast('الملف أكبر من 100MB! تم التبديل تلقائياً لوضع النقل الصاروخي 4×.', 'info');
+            if (transferMode === 'cloud' && file.size > MAX_CLOUD_FILE_BYTES) {
+                showToast('الملف أكبر من 500MB! تم التبديل تلقائياً لوضع النقل الصاروخي 4×.', 'info');
                 setTransferMode('turbo');
             }
 
@@ -3386,7 +3397,7 @@
                 </div>
                 <div class="text-right">
                     <h3 class="text-white font-bold text-xs sm:text-sm leading-tight">اضغط لاختيار ملف أو اسحبه</h3>
-                    <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5">${transferMode === 'turbo' ? 'بدون حد للحجم • 4 قنوات اتصال متوازية' : (transferMode === 'p2p' ? 'بدون حد للحجم في وضع P2P' : 'الحد الأقصى 100MB للوضع السحابي')}</p>
+                    <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5">${transferMode === 'turbo' ? 'بدون حد للحجم (حتى 500MB+) • 4 قنوات متوازية' : (transferMode === 'p2p' ? 'بدون حد للحجم في وضع P2P' : 'الحد الأقصى 500MB للوضع السحابي')}</p>
                 </div>
             `;
             checkSendReady();
@@ -3676,7 +3687,7 @@
                     if (activeSendPC.connectionState === 'failed') {
                         if (!isP2PSendCancelled) {
                             cleanupP2PSender(true);
-                            if (file.size <= 100 * 1024 * 1024) {
+                            if (file.size <= MAX_CLOUD_FILE_BYTES) {
                                 showToast('تعذر الربط الصاروخي، جاري التحويل تلقائياً للنقل السحابي...', 'info');
                                 startCloudChunkedSend(recipientId, file);
                             } else {
@@ -3888,7 +3899,7 @@
                     if (activeSendPC.connectionState === 'failed') {
                         if (!isP2PSendCancelled) {
                             cleanupP2PSender(true);
-                            if (file.size <= 100 * 1024 * 1024) {
+                            if (file.size <= MAX_CLOUD_FILE_BYTES) {
                                 showToast('تعذر الربط المباشر، جاري التحويل تلقائياً للنقل السحابي...', 'info');
                                 startCloudChunkedSend(recipientId, file);
                             } else {
@@ -4753,7 +4764,7 @@
                     }
 
                     const workers = [];
-                    const workerCount = Math.min(isRawBytes ? Math.max(maxWorkers, 10) : maxWorkers, totalChunks);
+                    const workerCount = Math.min(isRawBytes ? (isMobileDevice ? 12 : 20) : maxWorkers, totalChunks);
                     for (let w = 0; w < workerCount; w++) workers.push(downloadWorker());
                     await Promise.all(workers);
 
@@ -4763,6 +4774,8 @@
 
                     const validParts = decodedParts.filter(Boolean);
                     blob = new Blob(validParts, { type: fileMeta.mimeType || 'application/octet-stream' });
+                    decodedParts.length = 0;
+                    validParts.length = 0;
                 } else {
                     const chunksRef = collection(db, MESSAGES_PATH, msgId, 'chunks');
                     const snap = await getDocs(chunksRef);

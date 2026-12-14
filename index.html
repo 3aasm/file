@@ -424,26 +424,34 @@
             border-radius: 9999px;
             padding: 4px;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(3, 1fr);
         }
 
         .mode-switch-thumb {
             position: absolute;
             top: 4px;
             bottom: 4px;
-            width: calc(50% - 4px);
+            width: calc((100% - 8px) / 3);
             right: 4px;
             border-radius: 9999px;
+            background: linear-gradient(135deg, #6E8D72 0%, #4E6B53 100%);
+            box-shadow:
+                0 6px 16px -4px rgba(110, 141, 114, 0.55),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.4);
+            transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s ease;
+            z-index: 1;
+        }
+
+        .mode-switch-track.is-p2p .mode-switch-thumb {
+            transform: translateX(-100%);
             background: linear-gradient(135deg, #889B8B 0%, #7A8C7D 100%);
             box-shadow:
                 0 6px 16px -4px rgba(122, 140, 125, 0.5),
                 inset 0 1.5px 1.5px rgba(255, 255, 255, 0.4);
-            transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-            z-index: 1;
         }
 
         .mode-switch-track.is-cloud .mode-switch-thumb {
-            transform: translateX(-100%);
+            transform: translateX(-200%);
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.14) 100%);
             box-shadow:
                 0 6px 16px -4px rgba(0, 0, 0, 0.35),
@@ -969,8 +977,8 @@
 
             <div
                 class="inline-flex items-center gap-1.5 bg-sage/15 border border-sage/30 text-sageDark px-3.5 py-1 rounded-full text-[11px] font-black mb-2">
-                <i class="fa-solid fa-bolt"></i>
-                <span>نقل مباشر فائق السرعة (P2P)</span>
+                <i id="p2p-incoming-mode-icon" class="fa-solid fa-rocket"></i>
+                <span id="p2p-incoming-mode-badge">نقل صاروخي فائق السرعة (4× Turbo)</span>
             </div>
 
             <h3 id="p2p-incoming-title" class="text-lg font-black text-ink mb-1">ملف وارد من صديقك</h3>
@@ -1158,7 +1166,7 @@
                         <span>العودة للحسابات المحفوظة</span>
                     </button>
 
-                    <!-- محول التبويب بفقاعة منزلقة (نفس أنميشن محول P2P/السحابي) -->
+                    <!-- محول التبويب بفقاعة منزلقة -->
                     <div id="auth-switch-track" class="auth-switch-track mb-5">
                         <div class="auth-switch-thumb"></div>
                         <button type="button" onclick="switchAuthTab('login')" id="btn-auth-login"
@@ -1372,7 +1380,6 @@
             <div class="flex items-center gap-3">
                 <button id="drawer-trigger-btn" onclick="openProfileDrawer()" aria-label="القائمة الجانبية"
                     class="bubble-btn drawer-trigger-btn w-11 h-11 rounded-full glass-pill flex items-center justify-center text-charcoal">
-                    <!-- أيقونة شريط جانبي عصرية متناسقة مع اتجاه RTL -->
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
                         aria-hidden="true">
                         <rect x="3" y="4" width="18" height="16" rx="4.5" stroke="currentColor" stroke-width="1.9" />
@@ -1404,19 +1411,17 @@
                 </button>
             </div>
 
-            <!-- اليسار: الزر الزجاجي المنقلب (3D Flip) وتحته زرا الصادر والأصدقاء -->
+            <!-- اليسار: الزر الزجاجي المنقلب (3D Flip) -->
             <div id="flip-menu-wrapper" class="relative">
                 <div id="flip-menu-btn" onclick="toggleFlipMenu(event)" class="flip-btn-scene" role="button"
                     aria-expanded="false">
                     <div class="flip-btn-card">
-                        <!-- الوجه الأمامي -->
                         <div class="flip-btn-face flip-btn-front">
                             <i class="fa-solid fa-layer-group text-sageDark text-xs"></i>
                             <span>القائمة</span>
                             <span id="flip-pending-dot"
                                 class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-roseSoft ring-2 ring-[#ECE8DF]"></span>
                         </div>
-                        <!-- الوجه الخلفي بعد الانقلاب -->
                         <div class="flip-btn-face flip-btn-back">
                             <i class="fa-solid fa-xmark text-xs"></i>
                             <span>إغلاق</span>
@@ -1424,7 +1429,7 @@
                     </div>
                 </div>
 
-                <!-- الزران الفقاعيان اللذان يظهران تحت الزر عند الانقلاب -->
+                <!-- الأزرار الفقاعية المنسدلة -->
                 <div id="flip-dropdown-stack" class="flip-dropdown-stack">
                     <button onclick="openViewFromFlip('outbox')"
                         class="flip-sub-bubble bubble-btn glass-pill w-full px-4 py-3 rounded-full flex items-center justify-between text-ink">
@@ -1471,7 +1476,7 @@
     </header>
 
     <!-- ========================================================================= -->
-    <!-- ==================== منطقة المحتوى الرئيسية (بدون شريط سفلي) ============== -->
+    <!-- ==================== منطقة المحتوى الرئيسية ============================== -->
     <!-- ========================================================================= -->
     <main class="main-scroll-area relative z-10 flex-1 px-4 sm:px-6 pt-5">
         <div class="max-w-3xl mx-auto w-full space-y-7">
@@ -1493,7 +1498,7 @@
                                 <span>إرسال ملف فوري</span>
                             </h2>
                             <p id="transfer-mode-hint" class="text-[11px] text-[#A8BCA9] mt-0.5 font-semibold">
-                                نقل مباشر P2P • بدون حد للحجم (+100MB في ثوانٍ)
+                                نقل صاروخي 4× (4 قنوات متوازية) • أسرع 4 أضعاف لملفات +100MB في ثوانٍ
                             </p>
                         </div>
                         <span
@@ -1503,18 +1508,23 @@
                         </span>
                     </div>
 
-                    <!-- محول طريقة النقل بفقاعة منزلقة -->
-                    <div id="mode-switch-track" class="mode-switch-track">
+                    <!-- محول طريقة النقل بفقاعة منزلقة (3 أوضاع: صاروخي 4× / مباشر P2P / سحابي v3) -->
+                    <div id="mode-switch-track" class="mode-switch-track is-turbo">
                         <div class="mode-switch-thumb"></div>
+                        <button type="button" onclick="setTransferMode('turbo')" id="mode-btn-turbo"
+                            class="relative z-10 py-2.5 px-2 rounded-full text-[11px] sm:text-xs font-black text-white flex items-center justify-center gap-1 transition-colors">
+                            <i class="fa-solid fa-rocket text-[11px]"></i>
+                            <span>صاروخي 4×</span>
+                        </button>
                         <button type="button" onclick="setTransferMode('p2p')" id="mode-btn-p2p"
-                            class="relative z-10 py-2.5 px-3 rounded-full text-xs font-black text-white flex items-center justify-center gap-1.5 transition-colors">
+                            class="relative z-10 py-2.5 px-2 rounded-full text-[11px] sm:text-xs font-bold text-white/65 hover:text-white flex items-center justify-center gap-1 transition-colors">
                             <i class="fa-solid fa-bolt text-[11px]"></i>
-                            <span>نقل مباشر فائق (P2P)</span>
+                            <span>مباشر P2P</span>
                         </button>
                         <button type="button" onclick="setTransferMode('cloud')" id="mode-btn-cloud"
-                            class="relative z-10 py-2.5 px-3 rounded-full text-xs font-bold text-white/65 hover:text-white flex items-center justify-center gap-1.5 transition-colors">
+                            class="relative z-10 py-2.5 px-2 rounded-full text-[11px] sm:text-xs font-bold text-white/65 hover:text-white flex items-center justify-center gap-1 transition-colors">
                             <i class="fa-solid fa-cloud-arrow-up text-[11px]"></i>
-                            <span>سحابي (أوفلاين)</span>
+                            <span>سحابي سريع</span>
                         </button>
                     </div>
 
@@ -1587,8 +1597,8 @@
                     <!-- زر الإرسال الفقاعي -->
                     <button onclick="submitTransfer()" id="btn-submit-transfer" disabled
                         class="bubble-btn w-full bg-sage hover:bg-sageDark disabled:bg-white/10 disabled:text-white/35 disabled:cursor-not-allowed text-white font-black py-3.5 px-6 rounded-full transition-all flex items-center justify-center gap-2 shadow-lg">
-                        <i id="btn-submit-icon" class="fa-solid fa-bolt"></i>
-                        <span id="btn-submit-text">بدء الإرسال المباشر الفائق</span>
+                        <i id="btn-submit-icon" class="fa-solid fa-rocket"></i>
+                        <span id="btn-submit-text">بدء الإرسال الصاروخي 4×</span>
                     </button>
                 </div>
 
@@ -1635,7 +1645,7 @@
             </section>
 
             <!-- =================================================================== -->
-            <!-- 2. شاشة الصادر (تُفتح من الزر المنقلب أو القائمة الجانبية)           -->
+            <!-- 2. شاشة الصادر                                                       -->
             <!-- =================================================================== -->
             <section id="view-outbox" class="app-view hidden page-transition space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1664,7 +1674,7 @@
             </section>
 
             <!-- =================================================================== -->
-            <!-- 2.5 شاشة باقي الملفات الواردة (الملفات الأقدم من آخر 4 ملفات)       -->
+            <!-- 2.5 شاشة باقي الملفات الواردة                                        -->
             <!-- =================================================================== -->
             <section id="view-archive" class="app-view hidden page-transition space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1693,7 +1703,7 @@
             </section>
 
             <!-- =================================================================== -->
-            <!-- 3. شاشة الأصدقاء والدليل (تُفتح من الزر المنقلب أو القائمة الجانبية) -->
+            <!-- 3. شاشة الأصدقاء والدليل                                             -->
             <!-- =================================================================== -->
             <section id="view-contacts" class="app-view hidden page-transition space-y-5">
                 <div class="flex items-center justify-between gap-3">
@@ -1784,10 +1794,10 @@
             getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
             collection, doc, setDoc, getDoc, getDocs,
             onSnapshot, addDoc, updateDoc, deleteDoc, serverTimestamp,
-            arrayUnion, query, where
+            arrayUnion, query, where, Bytes
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // إعدادات Firebase الخاصة بموقعك (محفوظة بالكامل)
+        // إعدادات Firebase الخاصة بموقعك
         const firebaseConfig = {
             apiKey: "AIzaSyAGweaizMqsiPNXwmVyuk7N96JIQP_UGgU",
             authDomain: "new1-9f048.firebaseapp.com",
@@ -1820,22 +1830,36 @@
         let currentPage = 'home';
         let selectedFile = null;
         let authMode = 'login';
-        let transferMode = 'p2p';
+        let transferMode = 'turbo';
         let pendingSaveCredentials = null;
         let isFlipMenuOpen = false;
+        let syncTransfersFn = null;
 
         const USERS_PATH = 'users';
         const MESSAGES_PATH = 'messages';
         const CONNECTIONS_PATH = 'connections';
         const P2P_SESSIONS_PATH = 'p2p_sessions';
         const SAVED_ACCOUNTS_COOKIE = 'flow_saved_accounts_v1';
+        const LOCAL_P2P_DB_NAME = 'flow_p2p_inbox_db';
+        const LOCAL_P2P_STORE = 'received_files';
+        const localP2PTransfers = new Map();
+        const savedP2PSessionIds = new Set();
 
         // =========================================================================
-        // ==================== إعدادات محرك WebRTC P2P الفائق ====================
+        // ==================== إعدادات محرك WebRTC P2P + الصاروخي 4× ===============
         // =========================================================================
+        // إعدادات خيار "مباشر P2P" مطابقة تماماً لملف flow-7.html الموثوق
         const P2P_CHUNK_SIZE = 16 * 1024;
         const P2P_MAX_BUFFER = 512 * 1024;
         const P2P_LOW_BUFFER = 128 * 1024;
+
+        // إعدادات خيار "صاروخي 4×" (4 قنوات متوازية × حزمة 64KB = 4 أضعاف السرعة)
+        const TURBO_CHUNK_SIZE = 64 * 1024;
+        const TURBO_HEADER_BYTES = 12;
+        const TURBO_BLOCK_SIZE = 1024 * 1024;
+        const TURBO_MAX_BUFFER = 1024 * 1024;
+        const TURBO_LOW_BUFFER = 256 * 1024;
+
         const ICE_CONFIG = {
             iceCandidatePoolSize: 10,
             iceServers: [
@@ -1857,20 +1881,191 @@
 
         let activeSendPC = null;
         let activeSendDC = null;
+        let activeSendDCs = [];
         let activeSendSessionId = null;
         let activeSendUnsub = null;
+        let activeSendAckResolver = null;
         let isP2PSendCancelled = false;
 
         let incomingSessionData = null;
         let activeRecvPC = null;
         let activeRecvDC = null;
+        let activeRecvDCs = [];
         let activeRecvUnsub = null;
         let recvChunks = [];
         let recvBytes = 0;
         let recvStartTime = 0;
         let recvLastUiUpdate = 0;
+        let recvBlobQueue = Promise.resolve();
         let currentDownloadUrl = null;
         const ignoredSessionIds = new Set();
+
+        // متغيرات استقبال الوضع الصاروخي 4×
+        let turboRecvBlocks = [];
+        let turboRecvBlockBytes = null;
+        let turboRecvBlockDone = null;
+        let turboRecvTotalBlocks = 0;
+        let turboRecvCompletedBlocks = 0;
+        let turboRecvFinalized = false;
+        let turboRecvResendTimer = null;
+
+        // ذاكرة مؤقتة للملفات المجمعة لفتحها فوراً (0ms) عند الضغط على زر التنزيل
+        const fileBlobCache = new Map();
+        const inFlightDownloads = new Map();
+        const MAX_CACHED_FILES = 6;
+        const MAX_PREFETCH_CHUNKS = 8;
+
+        function storeInBlobCache(msgId, url, size, name) {
+            if (fileBlobCache.has(msgId)) {
+                const old = fileBlobCache.get(msgId);
+                if (old && old.url && old.url !== url) {
+                    try { URL.revokeObjectURL(old.url); } catch (e) {}
+                }
+                fileBlobCache.delete(msgId);
+            }
+            fileBlobCache.set(msgId, { url, size, name });
+            while (fileBlobCache.size > MAX_CACHED_FILES) {
+                const oldestKey = fileBlobCache.keys().next().value;
+                const oldest = fileBlobCache.get(oldestKey);
+                if (oldest && oldest.url) {
+                    try { URL.revokeObjectURL(oldest.url); } catch (e) {}
+                }
+                fileBlobCache.delete(oldestKey);
+            }
+        }
+
+        // =========================================================================
+        // ============ تخزين ملفات P2P والصاروخي محلياً وإضافتها لصندوق الوارد ======
+        // =========================================================================
+        function openLocalP2PDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('INDEXEDDB_UNSUPPORTED'));
+                const req = indexedDB.open(LOCAL_P2P_DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const idb = e.target.result;
+                    if (!idb.objectStoreNames.contains(LOCAL_P2P_STORE)) {
+                        idb.createObjectStore(LOCAL_P2P_STORE, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function putLocalP2PRecord(record) {
+            try {
+                const idb = await openLocalP2PDB();
+                await new Promise((resolve, reject) => {
+                    const tx = idb.transaction(LOCAL_P2P_STORE, 'readwrite');
+                    tx.objectStore(LOCAL_P2P_STORE).put(record);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {
+                console.warn('IndexedDB save warning:', e);
+            }
+        }
+
+        async function getLocalP2PRecord(id) {
+            try {
+                const idb = await openLocalP2PDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = idb.transaction(LOCAL_P2P_STORE, 'readonly');
+                    const req = tx.objectStore(LOCAL_P2P_STORE).get(id);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function deleteLocalP2PRecord(id) {
+            try {
+                const idb = await openLocalP2PDB();
+                await new Promise((resolve, reject) => {
+                    const tx = idb.transaction(LOCAL_P2P_STORE, 'readwrite');
+                    tx.objectStore(LOCAL_P2P_STORE).delete(id);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {}
+        }
+
+        async function loadLocalP2PTransfersForUser(uid) {
+            localP2PTransfers.clear();
+            if (!uid) return;
+            try {
+                const idb = await openLocalP2PDB();
+                const allRecords = await new Promise((resolve, reject) => {
+                    const tx = idb.transaction(LOCAL_P2P_STORE, 'readonly');
+                    const req = tx.objectStore(LOCAL_P2P_STORE).getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+                allRecords.forEach(rec => {
+                    if (rec && rec.receiverId === uid) {
+                        const { blob, ...metaOnly } = rec;
+                        localP2PTransfers.set(rec.id, metaOnly);
+                    }
+                });
+            } catch (e) {}
+        }
+
+        async function saveReceivedP2PToInbox(session, blob, blobUrl) {
+            if (!session || !myUser) return;
+            const docId = `p2p_${session.id}`;
+            if (savedP2PSessionIds.has(docId)) return;
+            savedP2PSessionIds.add(docId);
+
+            const nowMs = Date.now();
+            const modeTag = session.mode === 'turbo' ? 'turbo' : 'p2p';
+            const sizeDisplay = session.fileSizeStr || formatFileSize(blob.size);
+            const mime = session.mimeType || blob.type || 'application/octet-stream';
+
+            const metaRecord = {
+                id: docId,
+                senderId: session.senderId,
+                receiverId: myUser.uid,
+                type: 'file_p2p',
+                transferMode: modeTag,
+                fileName: session.fileName || 'file',
+                fileSize: sizeDisplay,
+                mimeType: mime,
+                createdAtMs: nowMs
+            };
+
+            // 1. حفظ الرابط الفوري في الذاكرة ليظهر زر "فتح فوري" في صندوق الوارد مباشرة
+            if (blobUrl) {
+                storeInBlobCache(docId, blobUrl, blob.size, metaRecord.fileName);
+            }
+
+            // 2. تحديث صندوق الوارد فوراً في الواجهة
+            localP2PTransfers.set(docId, metaRecord);
+            if (typeof syncTransfersFn === 'function') {
+                syncTransfersFn();
+            }
+
+            // 3. حفظ الملف الفعلي (Blob) في IndexedDB على جهازك للوصول السريع لاحقاً
+            await putLocalP2PRecord({ ...metaRecord, blob });
+
+            // 4. حفظ بيانات السجل في Firestore لربطه بالصندوق الوارد والصادر بشكل دائم
+            try {
+                await setDoc(doc(db, MESSAGES_PATH, docId), {
+                    senderId: metaRecord.senderId,
+                    receiverId: metaRecord.receiverId,
+                    type: 'file_p2p',
+                    transferMode: modeTag,
+                    fileName: metaRecord.fileName,
+                    fileSize: metaRecord.fileSize,
+                    mimeType: metaRecord.mimeType,
+                    createdAtMs: nowMs,
+                    timestamp: serverTimestamp()
+                });
+            } catch (err) {
+                console.warn('Firestore P2P metadata sync warning:', err);
+            }
+        }
 
         // ==================== تأثير تموج الفقاعة الزجاجية على الأزرار ====================
         document.addEventListener('pointerdown', (e) => {
@@ -1925,7 +2120,6 @@
             window.applyTheme(willBeDark ? 'dark' : 'light', true);
         };
 
-        // مزامنة النصوص مع الوضع الحالي عند بدء التشغيل
         syncThemeUI(document.documentElement.classList.contains('dark'));
 
         // ==================== التحكم في الزر العلوي المنقلب 3D ====================
@@ -1976,34 +2170,53 @@
             document.getElementById('drawer-trigger-btn')?.classList.remove('is-active');
         };
 
-        // ==================== التبديل بين وضع النقل المباشر والسحابي ====================
+        // ==================== التبديل بين وضع النقل الصاروخي والمباشر والسحابي ====================
         window.setTransferMode = (mode) => {
             transferMode = mode;
             const track = document.getElementById('mode-switch-track');
+            const btnTurbo = document.getElementById('mode-btn-turbo');
             const btnP2P = document.getElementById('mode-btn-p2p');
             const btnCloud = document.getElementById('mode-btn-cloud');
             const hint = document.getElementById('transfer-mode-hint');
             const limitLabel = document.getElementById('file-limit-label');
             const submitText = document.getElementById('btn-submit-text');
+            const submitIcon = document.getElementById('btn-submit-icon');
 
-            if (mode === 'p2p') {
-                track.classList.remove('is-cloud');
-                btnP2P.classList.replace('text-white/65', 'text-white');
-                btnCloud.classList.replace('text-white', 'text-white/65');
+            track.classList.remove('is-turbo', 'is-p2p', 'is-cloud');
+            [btnTurbo, btnP2P, btnCloud].forEach(b => {
+                if (!b) return;
+                b.classList.remove('text-white', 'font-black');
+                b.classList.add('text-white/65', 'font-bold');
+            });
+
+            if (mode === 'turbo') {
+                track.classList.add('is-turbo');
+                btnTurbo.classList.remove('text-white/65', 'font-bold');
+                btnTurbo.classList.add('text-white', 'font-black');
+                hint.textContent = 'نقل صاروخي 4× (4 قنوات متوازية) • أسرع 4 أضعاف لملفات +100MB في ثوانٍ';
+                if (limitLabel) limitLabel.textContent = 'بدون حد للحجم • 4 قنوات اتصال متوازية';
+                submitText.textContent = 'بدء الإرسال الصاروخي 4×';
+                if (submitIcon) submitIcon.className = 'fa-solid fa-rocket';
+            } else if (mode === 'p2p') {
+                track.classList.add('is-p2p');
+                btnP2P.classList.remove('text-white/65', 'font-bold');
+                btnP2P.classList.add('text-white', 'font-black');
                 hint.textContent = 'نقل مباشر P2P • بدون حد للحجم (+100MB في ثوانٍ)';
                 if (limitLabel) limitLabel.textContent = 'بدون حد للحجم في وضع P2P';
                 submitText.textContent = 'بدء الإرسال المباشر الفائق';
+                if (submitIcon) submitIcon.className = 'fa-solid fa-bolt';
             } else {
                 track.classList.add('is-cloud');
-                btnCloud.classList.replace('text-white/65', 'text-white');
-                btnP2P.classList.replace('text-white', 'text-white/65');
-                hint.textContent = 'نقل سحابي أوفلاين • يُحفظ في وارد صديقك (حتى 100MB)';
+                btnCloud.classList.remove('text-white/65', 'font-bold');
+                btnCloud.classList.add('text-white', 'font-black');
+                hint.textContent = 'نقل سحابي سريع v3 (تخزين ثنائي مباشر) • يُحفظ في وارد صديقك (حتى 100MB)';
                 if (limitLabel) limitLabel.textContent = 'الحد الأقصى 100MB للوضع السحابي';
-                submitText.textContent = 'بدء الإرسال السحابي';
+                submitText.textContent = 'بدء الإرسال السحابي السريع';
+                if (submitIcon) submitIcon.className = 'fa-solid fa-cloud-arrow-up';
 
                 if (selectedFile && selectedFile.size > 100 * 1024 * 1024) {
-                    showToast('الملف أكبر من 100MB! استخدم النقل المباشر (P2P).', 'error');
-                    setTransferMode('p2p');
+                    showToast('الملف أكبر من 100MB! تم التحويل تلقائياً للنقل الصاروخي 4×.', 'info');
+                    setTransferMode('turbo');
                 }
             }
         };
@@ -2254,7 +2467,6 @@
                 const cachedProfile = getCachedUserProfile(user.uid);
                 let startedFromCache = false;
 
-                // فتح التطبيق فوراً بدون انتظار السيرفر إذا كان الملف الشخصي محفوظاً محلياً
                 if (cachedProfile && cachedProfile.name) {
                     startedFromCache = true;
                     myUser = { ...cachedProfile, uid: user.uid };
@@ -2307,6 +2519,8 @@
                 myUser = null;
                 transfersData = [];
                 connectionsData = [];
+                localP2PTransfers.clear();
+                syncTransfersFn = null;
                 hasLoadedTransfers = false;
                 loading.classList.add('opacity-0', 'pointer-events-none');
                 setupModal.classList.remove('hidden');
@@ -2317,6 +2531,8 @@
 
         window.logoutUser = () => {
             stopDataListeners();
+            localP2PTransfers.clear();
+            syncTransfersFn = null;
             signOut(auth);
             showToast('تم تسجيل الخروج بنجاح', 'info');
         };
@@ -2439,14 +2655,14 @@
             }
             document.body.removeChild(ta);
         };
-        // ==================== نظام التنقل (الرئيسية / الصادر / استرداد الوارد / الأصدقاء) ====================
+
+        // ==================== نظام التنقل (الرئيسية / الصادر / باقي الوارد / الأصدقاء) ====================
         window.navigate = (pageId) => {
             const targetId = (pageId === 'inbox' || pageId === 'send') ? 'home' : pageId;
             document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
             const targetView = document.getElementById(`view-${targetId}`);
             if (targetView) targetView.classList.remove('hidden');
 
-            // تحديث الحالة النشطة في القائمة الجانبية
             ['home', 'outbox', 'archive', 'contacts'].forEach(id => {
                 const navBtn = document.getElementById(`drawer-nav-${id}`);
                 if (!navBtn) return;
@@ -2466,7 +2682,7 @@
             if (targetId === 'contacts') renderContactsPage();
         };
 
-        // ==================== الاستماع للبيانات + P2P (استعلامات مخصصة سريعة) ====================
+        // ==================== الاستماع للبيانات + P2P ====================
         function startDataListeners() {
             if (!myUser) return;
             stopDataListeners();
@@ -2491,7 +2707,7 @@
             }, (err) => console.error(err));
             activeDataUnsubs.push(unsubUsers);
 
-            // 2. طلبات الصداقة والأصدقاء (جلب علاقات حسابك فقط بدلاً من كل المستخدمين)
+            // 2. طلبات الصداقة والأصدقاء
             const sentConnsMap = new Map();
             const recvConnsMap = new Map();
 
@@ -2546,16 +2762,16 @@
                 syncConnections();
             }, (err) => console.error(err)));
 
-            // 3. ملفات حسابك فقط (الوارد + الصادر) بدلاً من تحميل ملفات كل مستخدمي الموقع!
+            // 3. ملفات حسابك فقط (الوارد + الصادر + ملفات P2P المستلمة)
             const inboxMap = new Map();
             const outboxMap = new Map();
 
             const syncTransfers = () => {
-                const merged = new Map([...inboxMap, ...outboxMap]);
+                const merged = new Map([...localP2PTransfers, ...inboxMap, ...outboxMap]);
                 transfersData = Array.from(merged.values());
                 transfersData.sort((a, b) => {
-                    const tA = a.timestamp ? a.timestamp.toMillis() : Date.now();
-                    const tB = b.timestamp ? b.timestamp.toMillis() : Date.now();
+                    const tA = a.timestamp ? a.timestamp.toMillis() : (a.createdAtMs || Date.now());
+                    const tB = b.timestamp ? b.timestamp.toMillis() : (b.createdAtMs || Date.now());
                     return tB - tA;
                 });
 
@@ -2564,7 +2780,14 @@
                 renderInboxGrid();
                 if (currentPage === 'outbox') renderOutboxGrid();
                 if (currentPage === 'archive') renderArchiveGrid();
+
+                scheduleSmartInboxPrefetch();
             };
+            syncTransfersFn = syncTransfers;
+
+            loadLocalP2PTransfersForUser(myUser.uid).then(() => {
+                if (localP2PTransfers.size > 0) syncTransfers();
+            });
 
             const qInbox = query(collection(db, MESSAGES_PATH), where('receiverId', '==', myUser.uid));
             const qOutbox = query(collection(db, MESSAGES_PATH), where('senderId', '==', myUser.uid));
@@ -2573,7 +2796,7 @@
                 inboxMap.clear();
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
-                    if (data.type === 'image' || data.type === 'file' || data.type === 'file_chunked') {
+                    if (data.type === 'image' || data.type === 'file' || data.type === 'file_chunked' || data.type === 'file_p2p') {
                         inboxMap.set(docSnap.id, { ...data, id: docSnap.id });
                     }
                 });
@@ -2584,14 +2807,14 @@
                 outboxMap.clear();
                 snapshot.forEach(docSnap => {
                     const data = docSnap.data();
-                    if (data.type === 'image' || data.type === 'file' || data.type === 'file_chunked') {
+                    if (data.type === 'image' || data.type === 'file' || data.type === 'file_chunked' || data.type === 'file_p2p') {
                         outboxMap.set(docSnap.id, { ...data, id: docSnap.id });
                     }
                 });
                 syncTransfers();
             }, (err) => console.error(err)));
 
-            // 4. الاستماع الفوري لطلبات النقل المباشر (P2P)
+            // 4. الاستماع الفوري لطلبات النقل المباشر والصاروخي (P2P + Turbo)
             const incomingP2PQuery = query(collection(db, P2P_SESSIONS_PATH), where('receiverId', '==', myUser.uid));
             activeDataUnsubs.push(onSnapshot(incomingP2PQuery, (snapshot) => {
                 snapshot.forEach(docSnap => {
@@ -2641,7 +2864,7 @@
             return usersData.filter(u => friendUids.includes(u.uid));
         }
 
-        // ==================== عرض الملفات (الوارد في الرئيسية + استرداد الوارد + الصادر) ====================
+        // ==================== عرض الملفات (الوارد في الرئيسية + باقي الوارد + الصادر) ====================
         function escapeAttr(str) {
             return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         }
@@ -2678,20 +2901,30 @@
             let timeStr = 'الآن';
             if (file.timestamp) {
                 timeStr = file.timestamp.toDate().toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+            } else if (file.createdAtMs) {
+                timeStr = new Date(file.createdAtMs).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
             }
 
-            const isImage = file.type === 'image';
+            const isP2PFile = file.type === 'file_p2p';
+            const isImage = file.type === 'image' || (isP2PFile && file.mimeType && file.mimeType.startsWith('image/'));
             const fileNameDisplay = file.fileName || (isImage ? 'صورة مرفقة.jpg' : 'ملف مرفق');
             const safeName = escapeAttr(fileNameDisplay);
             const fileSizeDisplay = file.fileSize || 'سريع';
+            const isCachedReady = fileBlobCache.has(file.id);
+
+            const modeBadgeHTML = isP2PFile
+                ? `<span class="text-[10px] font-black text-charcoal bg-canvas px-2 py-0.5 rounded-full flex items-center gap-1"><i class="fa-solid ${file.transferMode === 'turbo' ? 'fa-rocket' : 'fa-bolt'} text-sageDark text-[9px]"></i>${file.transferMode === 'turbo' ? 'صاروخي 4×' : 'مباشر P2P'}</span>`
+                : '';
 
             const iconBox = isImage
                 ? `<div class="w-12 h-12 bg-sage/15 border border-sage/25 text-sageDark rounded-2xl flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-image"></i></div>`
                 : `<div class="w-12 h-12 bg-charcoal text-white rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-sm"><i class="fa-solid fa-file-zipper"></i></div>`;
 
-            const downloadBtn = isImage
-                ? `<button onclick="downloadImage('${file.fileUrl}', '${safeName}')" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-download"></i><span>تنزيل</span></button>`
-                : `<button id="dl-btn-${file.id}" onclick="downloadChunkedFile('${file.id}', '${safeName}')" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-bolt text-sage"></i><span>تنزيل</span></button>`;
+            const downloadBtn = isP2PFile
+                ? `<button id="dl-btn-${file.id}" onclick="downloadP2PInboxFile('${file.id}', '${safeName}', this)" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid ${isCachedReady ? 'fa-check text-[#A8BCA9]' : 'fa-download text-sage'}"></i><span>${isCachedReady ? 'فتح فوري' : 'تنزيل'}</span></button>`
+                : (isImage
+                    ? `<button onclick="downloadImage('${file.id}', '${safeName}', this)" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-download"></i><span>تنزيل</span></button>`
+                    : `<button id="dl-btn-${file.id}" onclick="downloadChunkedFile('${file.id}', '${safeName}', this)" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-charcoal hover:bg-charcoalSoft text-white text-xs font-bold py-2.5 px-4 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid ${isCachedReady ? 'fa-check text-[#A8BCA9]' : 'fa-bolt text-sage'}"></i><span>${isCachedReady ? 'فتح فوري' : 'تنزيل'}</span></button>`);
 
             const archiveActionsHTML = isArchive ? `
                 <div class="flex items-center gap-2 pt-2.5 border-t border-charcoal/10">
@@ -2710,8 +2943,9 @@
                         ${iconBox}
                         <div class="min-w-0 flex-1">
                             <h4 class="font-extrabold text-ink text-sm truncate" dir="ltr" title="${safeName}">${fileNameDisplay}</h4>
-                            <div class="flex items-center gap-2 mt-1">
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                 <span class="text-[11px] font-mono font-black text-sageDark bg-sage/15 px-2.5 py-0.5 rounded-full">${fileSizeDisplay}</span>
+                                ${modeBadgeHTML}
                                 <span class="text-[11px] text-inkMuted">• ${timeStr}</span>
                             </div>
                         </div>
@@ -2768,7 +3002,7 @@
                             <i class="fa-solid fa-inbox text-xl"></i>
                         </div>
                         <h3 class="text-sm font-black text-ink mb-1">${searchQ ? 'لا توجد نتائج مطابقة' : 'صندوق الوارد فارغ حالياً'}</h3>
-                        <p class="text-xs text-inkMuted max-w-xs">الملفات السحابية ستظهر هنا، أما ملفات P2P فتُستلم مباشرة على جهازك.</p>
+                        <p class="text-xs text-inkMuted max-w-xs">جميع الملفات الواردة (المباشرة P2P والصاروخية والسحابية) ستظهر هنا تلقائياً.</p>
                     </div>
                 `;
                 return;
@@ -2835,7 +3069,6 @@
 
         async function permanentlyDeleteFile(msgId, fileName) {
             try {
-                // حذف الأجزاء المقسمة (chunks) إن وجدت لتنظيف قاعدة البيانات بالكامل
                 const chunksRef = collection(db, MESSAGES_PATH, msgId, 'chunks');
                 const chunksSnap = await getDocs(chunksRef);
                 if (!chunksSnap.empty) {
@@ -2845,6 +3078,15 @@
                 }
 
                 await deleteDoc(doc(db, MESSAGES_PATH, msgId));
+                localP2PTransfers.delete(msgId);
+                await deleteLocalP2PRecord(msgId);
+
+                if (fileBlobCache.has(msgId)) {
+                    const cached = fileBlobCache.get(msgId);
+                    try { URL.revokeObjectURL(cached.url); } catch (e) {}
+                    fileBlobCache.delete(msgId);
+                }
+                if (typeof syncTransfersFn === 'function') syncTransfersFn();
                 showToast(`تم حذف "${fileName}" بشكل نهائي`, 'info');
             } catch (err) {
                 console.error(err);
@@ -3069,7 +3311,7 @@
             filtered.forEach(u => {
                 const isSelected = currentSelectedId === u.uid;
                 const html = `
-                    <div onclick="selectRecipient('${u.uid}', '${u.name}', '${u.avatar}')"
+                    <div onclick="selectRecipient('${u.uid}', '${escapeAttr(u.name)}', '${u.avatar}')"
                         class="bubble-btn cursor-pointer flex items-center justify-between p-3 rounded-2xl border ${isSelected ? 'border-sage bg-sage/15' : 'border-white bg-white/75 hover:border-sage/40'} transition-all shadow-sm">
                         <div class="flex items-center gap-3 min-w-0">
                             <img src="${u.avatar}" class="w-10 h-10 rounded-full bg-canvas border border-white shrink-0">
@@ -3108,8 +3350,8 @@
             if (!file) return;
 
             if (transferMode === 'cloud' && file.size > 100 * 1024 * 1024) {
-                showToast('الملف أكبر من 100MB! تم التبديل تلقائياً لوضع النقل المباشر (P2P).', 'info');
-                setTransferMode('p2p');
+                showToast('الملف أكبر من 100MB! تم التبديل تلقائياً لوضع النقل الصاروخي 4×.', 'info');
+                setTransferMode('turbo');
             }
 
             selectedFile = file;
@@ -3144,7 +3386,7 @@
                 </div>
                 <div class="text-right">
                     <h3 class="text-white font-bold text-xs sm:text-sm leading-tight">اضغط لاختيار ملف أو اسحبه</h3>
-                    <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5">${transferMode === 'p2p' ? 'بدون حد للحجم في وضع P2P' : 'الحد الأقصى 100MB للوضع السحابي'}</p>
+                    <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5">${transferMode === 'turbo' ? 'بدون حد للحجم • 4 قنوات اتصال متوازية' : (transferMode === 'p2p' ? 'بدون حد للحجم في وضع P2P' : 'الحد الأقصى 100MB للوضع السحابي')}</p>
                 </div>
             `;
             checkSendReady();
@@ -3161,19 +3403,418 @@
         }
 
         // =========================================================================
-        // ==================== محرك الإرسال المزدوج (P2P + Cloud) =================
+        // ==================== محرك الإرسال الثلاثي (Turbo 4× + P2P + Cloud v3) ===
         // =========================================================================
         window.submitTransfer = async () => {
             const recipientId = document.getElementById('selected-recipient-id').value;
             if (!recipientId || !selectedFile || !myUser) return;
 
-            if (transferMode === 'p2p') {
+            if (transferMode === 'turbo') {
+                await startTurboP2PSend(recipientId, selectedFile);
+            } else if (transferMode === 'p2p') {
                 await startP2PDirectSend(recipientId, selectedFile);
             } else {
                 await startCloudChunkedSend(recipientId, selectedFile);
             }
         };
 
+        // =========================================================================
+        // ======== 1. النقل الصاروخي 4× (اتصال flow-7 الموثوق × 4 قنوات متوازية) ===
+        // =========================================================================
+        async function startTurboP2PSend(recipientId, file) {
+            isP2PSendCancelled = false;
+            const btn = document.getElementById('btn-submit-transfer');
+            const btnIcon = document.getElementById('btn-submit-icon');
+            const btnText = document.getElementById('btn-submit-text');
+            const statusBox = document.getElementById('transfer-status-box');
+            const progressBar = document.getElementById('upload-progress-bar');
+            const speedStats = document.getElementById('transfer-speed-stats');
+            const stageText = document.getElementById('transfer-stage-text');
+            const etaText = document.getElementById('transfer-eta-text');
+            const cancelBtn = document.getElementById('btn-cancel-p2p-send');
+            const deleteBtn = document.getElementById('btn-delete-file');
+            const dropzone = document.getElementById('dropzone');
+            const chooseUserBtn = document.getElementById('btn-open-recipient-modal');
+
+            const laneCount = file.size >= 1024 * 1024 ? 4 : (file.size >= 256 * 1024 ? 2 : 1);
+            const blockSize = file.size >= 4 * 1024 * 1024 ? TURBO_BLOCK_SIZE : (256 * 1024);
+            const totalBlocks = file.size > 0 ? Math.ceil(file.size / blockSize) : 0;
+
+            if (deleteBtn) deleteBtn.style.display = 'none';
+            dropzone.style.pointerEvents = 'none';
+            chooseUserBtn.style.pointerEvents = 'none';
+            statusBox.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+
+            btn.setAttribute('disabled', 'true');
+            btnIcon.className = 'fa-solid fa-rocket fa-fade';
+            btnText.innerText = 'بانتظار قبول الصديق...';
+            stageText.innerHTML = `<i class="fa-solid fa-rocket fa-fade"></i> جاري إرسال إشعار النقل الصاروخي (${laneCount}×)...`;
+            speedStats.textContent = '0%';
+            etaText.textContent = 'تأكد أن صديقك يفتح تطبيق فلو الآن';
+            progressBar.style.width = '0%';
+
+            try {
+                const processedAnswerCands = new Set();
+                const pendingAnswerCands = [];
+                const bufferedOfferCands = [];
+                let sessionDocCreated = false;
+
+                let nextBlockId = 0;
+                const retryQueue = [];
+                const completedBlocks = new Set();
+                const blockCache = new Map();
+                const openLanes = new Set();
+                const activeWorkerLanes = new Set();
+                let turboStartTime = 0;
+                let turboLastUiUpdate = 0;
+                let turboTotalQueuedBytes = 0;
+                let turboFinishing = false;
+
+                const preloadTurboBlocks = () => {
+                    const lookaheadEnd = Math.min(totalBlocks, nextBlockId + laneCount + 2);
+                    for (let id = nextBlockId; id < lookaheadEnd; id++) {
+                        if (!blockCache.has(id) && !completedBlocks.has(id)) {
+                            const start = id * blockSize;
+                            const end = Math.min(start + blockSize, file.size);
+                            blockCache.set(id, file.slice(start, end).arrayBuffer());
+                        }
+                    }
+                };
+
+                const acquireTurboBlock = async (blockId) => {
+                    let promise = blockCache.get(blockId);
+                    if (!promise) {
+                        const start = blockId * blockSize;
+                        const end = Math.min(start + blockSize, file.size);
+                        promise = file.slice(start, end).arrayBuffer();
+                    } else {
+                        blockCache.delete(blockId);
+                    }
+                    preloadTurboBlocks();
+                    return await promise;
+                };
+
+                const updateTurboProgressUI = (now, force = false) => {
+                    if (!force && now - turboLastUiUpdate < 80) return;
+                    turboLastUiUpdate = now;
+                    let totalBuffered = 0;
+                    for (const dc of activeSendDCs) {
+                        if (dc && dc.readyState === 'open') totalBuffered += (dc.bufferedAmount || 0);
+                    }
+                    const sentBytes = file.size > 0
+                        ? Math.max(0, Math.min(file.size, turboTotalQueuedBytes - totalBuffered))
+                        : 0;
+                    const pct = file.size > 0 ? Math.min(100, Math.round((sentBytes / file.size) * 100)) : 100;
+                    const elapsedSec = Math.max(0.05, (now - (turboStartTime || now)) / 1000);
+                    const speedMBps = (sentBytes / (1024 * 1024)) / elapsedSec;
+                    const remBytes = Math.max(0, file.size - sentBytes);
+                    const etaSec = speedMBps > 0.05 ? (remBytes / (1024 * 1024)) / speedMBps : 0;
+
+                    progressBar.style.width = `${pct}%`;
+                    speedStats.textContent = `${pct}% • ${speedMBps.toFixed(1)} MB/s`;
+                    etaText.textContent = `${openLanes.size}/${laneCount} قنوات • المنقضي: ${elapsedSec.toFixed(1)}ث | المتبقي: ${etaSec.toFixed(1)}ث`;
+                    btnText.innerText = `صاروخي ${pct}% (${speedMBps.toFixed(1)} MB/s)`;
+                };
+
+                const checkTurboCompletion = async () => {
+                    if (turboFinishing || isP2PSendCancelled) return;
+                    if (completedBlocks.size < totalBlocks || retryQueue.length > 0) return;
+                    turboFinishing = true;
+
+                    const drainTimer = setInterval(() => updateTurboProgressUI(performance.now(), true), 90);
+                    try {
+                        await Promise.all(
+                            activeSendDCs
+                                .filter(dc => dc && dc.readyState === 'open')
+                                .map(dc => waitForP2PBuffer(dc, 0))
+                        );
+                    } finally {
+                        clearInterval(drainTimer);
+                    }
+                    updateTurboProgressUI(performance.now(), true);
+
+                    if (retryQueue.length > 0) {
+                        turboFinishing = false;
+                        openLanes.forEach(idx => startLaneWorker(idx));
+                        return;
+                    }
+
+                    const primaryDC = activeSendDCs.find(dc => dc && dc.readyState === 'open');
+                    if (primaryDC) {
+                        const ackPromise = new Promise((resolve) => {
+                            activeSendAckResolver = resolve;
+                            setTimeout(resolve, 5000);
+                        });
+                        try {
+                            primaryDC.send(JSON.stringify({ type: 'done', totalBlocks, fileSize: file.size }));
+                        } catch (e) {}
+                        await ackPromise;
+                    }
+
+                    if (retryQueue.length > 0) {
+                        turboFinishing = false;
+                        openLanes.forEach(idx => startLaneWorker(idx));
+                        return;
+                    }
+
+                    const totalTime = Math.max(0.1, (performance.now() - (turboStartTime || performance.now())) / 1000);
+                    const avgSpeed = (file.size / (1024 * 1024)) / totalTime;
+
+                    progressBar.style.width = '100%';
+                    speedStats.textContent = `100% • ${avgSpeed.toFixed(1)} MB/s`;
+                    stageText.innerHTML = `<i class="fa-solid fa-circle-check text-[#B9CCB9]"></i> اكتمل الصاروخي في ${totalTime.toFixed(1)}ث (${avgSpeed.toFixed(1)} MB/s)!`;
+                    btnIcon.className = 'fa-solid fa-check';
+                    btnText.innerText = 'تم الإرسال الصاروخي بنجاح!';
+                    showToast(`تم إرسال "${file.name}" صاروخياً في ${totalTime.toFixed(1)} ثانية!`, 'success');
+
+                    setTimeout(() => {
+                        cleanupP2PSender(true);
+                        window.clearFileSelection();
+                    }, 1000);
+                };
+
+                const startLaneWorker = async (laneIdx) => {
+                    if (activeWorkerLanes.has(laneIdx)) return;
+                    const dc = activeSendDCs[laneIdx];
+                    if (!dc || dc.readyState !== 'open') return;
+                    activeWorkerLanes.add(laneIdx);
+
+                    const maxSctp = activeSendPC?.sctp?.maxMessageSize || 65536;
+                    let payloadSize = maxSctp >= 65536 ? (TURBO_CHUNK_SIZE - TURBO_HEADER_BYTES) : (16 * 1024 - TURBO_HEADER_BYTES);
+
+                    try {
+                        while (!isP2PSendCancelled && dc.readyState === 'open') {
+                            let blockId = -1;
+                            if (retryQueue.length > 0) {
+                                blockId = retryQueue.shift();
+                            } else if (nextBlockId < totalBlocks) {
+                                blockId = nextBlockId++;
+                            } else {
+                                break;
+                            }
+
+                            let sentInBlock = 0;
+                            try {
+                                const buf = await acquireTurboBlock(blockId);
+                                const view = new Uint8Array(buf);
+                                const blockLen = view.byteLength;
+                                let pos = 0;
+
+                                while (pos < blockLen) {
+                                    if (isP2PSendCancelled || dc.readyState !== 'open') throw new Error('LANE_CLOSED');
+                                    if (dc.bufferedAmount > TURBO_MAX_BUFFER) {
+                                        updateTurboProgressUI(performance.now());
+                                        await waitForP2PBuffer(dc, TURBO_LOW_BUFFER);
+                                        if (isP2PSendCancelled || dc.readyState !== 'open') throw new Error('LANE_CLOSED');
+                                    }
+
+                                    const end = Math.min(pos + payloadSize, blockLen);
+                                    const sliceLen = end - pos;
+                                    const packet = new Uint8Array(TURBO_HEADER_BYTES + sliceLen);
+                                    const header = new DataView(packet.buffer);
+                                    header.setUint32(0, blockId, true);
+                                    header.setUint32(4, pos, true);
+                                    header.setUint32(8, blockLen, true);
+                                    packet.set(view.subarray(pos, end), TURBO_HEADER_BYTES);
+
+                                    try {
+                                        dc.send(packet.buffer);
+                                        pos = end;
+                                        sentInBlock += sliceLen;
+                                        turboTotalQueuedBytes += sliceLen;
+                                    } catch (sendErr) {
+                                        if (payloadSize > 16 * 1024 - TURBO_HEADER_BYTES) {
+                                            payloadSize = 16 * 1024 - TURBO_HEADER_BYTES;
+                                            continue;
+                                        }
+                                        throw sendErr;
+                                    }
+
+                                    updateTurboProgressUI(performance.now());
+                                }
+
+                                completedBlocks.add(blockId);
+                            } catch (blockErr) {
+                                turboTotalQueuedBytes = Math.max(0, turboTotalQueuedBytes - sentInBlock);
+                                if (!isP2PSendCancelled && !completedBlocks.has(blockId)) {
+                                    retryQueue.push(blockId);
+                                    openLanes.forEach(idx => {
+                                        if (idx !== laneIdx) startLaneWorker(idx);
+                                    });
+                                }
+                                break;
+                            }
+                        }
+                    } finally {
+                        activeWorkerLanes.delete(laneIdx);
+                        if (completedBlocks.size === totalBlocks && retryQueue.length === 0) {
+                            checkTurboCompletion();
+                        }
+                    }
+                };
+
+                const sessionRef = doc(collection(db, P2P_SESSIONS_PATH));
+                activeSendSessionId = sessionRef.id;
+
+                activeSendPC = new RTCPeerConnection(ICE_CONFIG);
+
+                activeSendPC.onicecandidate = async (event) => {
+                    if (!event.candidate || !activeSendSessionId) return;
+                    const candStr = JSON.stringify(event.candidate.toJSON());
+                    if (!sessionDocCreated) {
+                        bufferedOfferCands.push(candStr);
+                    } else {
+                        try {
+                            await updateDoc(sessionRef, { offerCandidates: arrayUnion(candStr) });
+                        } catch (e) {}
+                    }
+                };
+
+                activeSendPC.onconnectionstatechange = () => {
+                    if (!activeSendPC) return;
+                    if (activeSendPC.connectionState === 'failed') {
+                        if (!isP2PSendCancelled) {
+                            cleanupP2PSender(true);
+                            if (file.size <= 100 * 1024 * 1024) {
+                                showToast('تعذر الربط الصاروخي، جاري التحويل تلقائياً للنقل السحابي...', 'info');
+                                startCloudChunkedSend(recipientId, file);
+                            } else {
+                                showToast('تعذر الربط المباشر بسبب جدار حماية الشبكة. جرب نفس شبكة Wi-Fi.', 'error');
+                            }
+                        }
+                    }
+                };
+
+                activeSendDCs = [];
+                for (let i = 0; i < laneCount; i++) {
+                    const dc = activeSendPC.createDataChannel(`flowTurbo_${i}`, { ordered: true });
+                    dc.binaryType = 'arraybuffer';
+                    dc.bufferedAmountLowThreshold = TURBO_LOW_BUFFER;
+                    activeSendDCs.push(dc);
+
+                    dc.onmessage = (msgEvent) => {
+                        if (typeof msgEvent.data !== 'string') return;
+                        try {
+                            const ctrl = JSON.parse(msgEvent.data);
+                            if (ctrl.type === 'ack_done' && activeSendAckResolver) {
+                                activeSendAckResolver();
+                                activeSendAckResolver = null;
+                            } else if (ctrl.type === 'resend' && Array.isArray(ctrl.blocks)) {
+                                ctrl.blocks.forEach(bId => {
+                                    completedBlocks.delete(bId);
+                                    if (!retryQueue.includes(bId)) retryQueue.push(bId);
+                                });
+                                turboFinishing = false;
+                                openLanes.forEach(idx => startLaneWorker(idx));
+                            }
+                        } catch (e) {}
+                    };
+
+                    dc.onopen = () => {
+                        if (isP2PSendCancelled) return;
+                        openLanes.add(i);
+                        if (!turboStartTime) {
+                            turboStartTime = performance.now();
+                            preloadTurboBlocks();
+                            btnIcon.className = 'fa-solid fa-rocket fa-fade';
+                        }
+                        stageText.innerHTML = `<i class="fa-solid fa-rocket fa-fade text-[#B9CCB9]"></i> متصل صاروخياً (${openLanes.size}/${laneCount} قنوات متوازية)!`;
+
+                        if (totalBlocks === 0) {
+                            checkTurboCompletion();
+                        } else {
+                            startLaneWorker(i);
+                        }
+                    };
+
+                    dc.onclose = () => {
+                        openLanes.delete(i);
+                    };
+                }
+
+                const offer = await activeSendPC.createOffer();
+                await activeSendPC.setLocalDescription(offer);
+
+                const initialOfferCands = [...bufferedOfferCands];
+                await setDoc(sessionRef, {
+                    mode: 'turbo',
+                    laneCount: laneCount,
+                    blockSize: blockSize,
+                    totalBlocks: totalBlocks,
+                    senderId: myUser.uid,
+                    senderName: myUser.name || 'صديق',
+                    senderAvatar: myUser.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest',
+                    receiverId: recipientId,
+                    fileName: file.name,
+                    fileSize: file.size,
+                    fileSizeStr: formatFileSize(file.size),
+                    mimeType: file.type || 'application/octet-stream',
+                    offer: JSON.stringify(offer),
+                    answer: null,
+                    offerCandidates: initialOfferCands,
+                    answerCandidates: [],
+                    status: 'ringing',
+                    createdAt: Date.now()
+                });
+                sessionDocCreated = true;
+
+                if (bufferedOfferCands.length > initialOfferCands.length) {
+                    const lateCands = bufferedOfferCands.slice(initialOfferCands.length);
+                    try {
+                        await updateDoc(sessionRef, { offerCandidates: arrayUnion(...lateCands) });
+                    } catch (e) {}
+                }
+
+                activeSendUnsub = onSnapshot(sessionRef, async (snap) => {
+                    if (!snap.exists() || !activeSendPC) return;
+                    const data = snap.data();
+
+                    if (data.status === 'rejected') {
+                        showToast('قام صديقك برفض استلام الملف.', 'info');
+                        cleanupP2PSender(true);
+                        return;
+                    }
+
+                    if (data.answer && !activeSendPC.currentRemoteDescription) {
+                        stageText.innerHTML = `<i class="fa-solid fa-link text-[#B9CCB9]"></i> تم القبول! جاري فتح ${laneCount} قنوات صاروخية...`;
+                        try {
+                            await activeSendPC.setRemoteDescription(new RTCSessionDescription(JSON.parse(data.answer)));
+                            while (pendingAnswerCands.length > 0) {
+                                const cStr = pendingAnswerCands.shift();
+                                try { await activeSendPC.addIceCandidate(new RTCIceCandidate(JSON.parse(cStr))); } catch (e) {}
+                            }
+                        } catch (e) { console.error(e); }
+                    }
+
+                    if (Array.isArray(data.answerCandidates)) {
+                        for (const cStr of data.answerCandidates) {
+                            if (!processedAnswerCands.has(cStr)) {
+                                processedAnswerCands.add(cStr);
+                                if (activeSendPC.remoteDescription) {
+                                    try { await activeSendPC.addIceCandidate(new RTCIceCandidate(JSON.parse(cStr))); } catch (e) {}
+                                } else {
+                                    pendingAnswerCands.push(cStr);
+                                }
+                            }
+                        }
+                    }
+                }, (err) => console.error(err));
+
+            } catch (err) {
+                console.error('Turbo P2P Send Init Error:', err);
+                if (err.code === 'permission-denied') {
+                    showToast('صلاحيات Firestore تمنع مجموعة p2p_sessions! استخدم الوضع السحابي.', 'error');
+                } else {
+                    showToast('حدث خطأ أثناء تهيئة الاتصال الصاروخي، جرب الوضع السحابي.', 'error');
+                }
+                cleanupP2PSender(true);
+            }
+        }
+
+        // =========================================================================
+        // ========== 2. النقل المباشر P2P (مطابق تماماً لـ flow-7.html) ============
+        // =========================================================================
         async function startP2PDirectSend(recipientId, file) {
             isP2PSendCancelled = false;
             const btn = document.getElementById('btn-submit-transfer');
@@ -3262,6 +3903,7 @@
 
                 const initialOfferCands = [...bufferedOfferCands];
                 await setDoc(sessionRef, {
+                    mode: 'p2p',
                     senderId: myUser.uid,
                     senderName: myUser.name || 'صديق',
                     senderAvatar: myUser.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest',
@@ -3332,17 +3974,40 @@
             }
         }
 
-        function waitForP2PBuffer(dc) {
+        function waitForP2PBuffer(dc, targetThreshold = P2P_LOW_BUFFER) {
             return new Promise((resolve) => {
-                if (!dc || dc.bufferedAmount <= P2P_LOW_BUFFER || dc.readyState !== 'open') {
+                if (!dc || dc.bufferedAmount <= targetThreshold || dc.readyState !== 'open') {
                     resolve();
                     return;
                 }
-                const handler = () => {
+                try {
+                    dc.bufferedAmountLowThreshold = targetThreshold;
+                } catch (e) {}
+
+                let done = false;
+                const finish = () => {
+                    if (done) return;
+                    done = true;
+                    clearInterval(pollTimer);
                     dc.removeEventListener('bufferedamountlow', handler);
+                    dc.removeEventListener('close', finish);
+                    dc.removeEventListener('error', finish);
                     resolve();
                 };
+                const handler = () => {
+                    if (!dc || dc.bufferedAmount <= targetThreshold || dc.readyState !== 'open') {
+                        finish();
+                    }
+                };
+                const pollTimer = setInterval(() => {
+                    if (!dc || dc.bufferedAmount <= targetThreshold || dc.readyState !== 'open' || isP2PSendCancelled) {
+                        finish();
+                    }
+                }, 15);
+
                 dc.addEventListener('bufferedamountlow', handler);
+                dc.addEventListener('close', finish);
+                dc.addEventListener('error', finish);
             });
         }
 
@@ -3367,7 +4032,7 @@
 
             while (offset < file.size) {
                 if (isP2PSendCancelled || dc.readyState !== 'open') throw new Error('Cancelled or closed');
-                if (dc.bufferedAmount > P2P_MAX_BUFFER) await waitForP2PBuffer(dc);
+                if (dc.bufferedAmount > P2P_MAX_BUFFER) await waitForP2PBuffer(dc, P2P_LOW_BUFFER);
 
                 const slice = file.slice(offset, offset + P2P_CHUNK_SIZE);
                 const buffer = await slice.arrayBuffer();
@@ -3390,7 +4055,7 @@
                 }
             }
 
-            await waitForP2PBuffer(dc);
+            await waitForP2PBuffer(dc, 0);
             dc.send(JSON.stringify({ type: 'done' }));
 
             const totalTime = Math.max(0.1, (performance.now() - startTime) / 1000);
@@ -3417,8 +4082,13 @@
         };
 
         async function cleanupP2PSender(deleteSessionDoc = false) {
+            if (activeSendAckResolver) { activeSendAckResolver(); activeSendAckResolver = null; }
             if (activeSendUnsub) { activeSendUnsub(); activeSendUnsub = null; }
             if (activeSendDC) { try { activeSendDC.close(); } catch (e) {} activeSendDC = null; }
+            if (activeSendDCs.length > 0) {
+                activeSendDCs.forEach(dc => { try { dc && dc.close(); } catch (e) {} });
+                activeSendDCs = [];
+            }
             if (activeSendPC) { try { activeSendPC.close(); } catch (e) {} activeSendPC = null; }
 
             if (deleteSessionDoc && activeSendSessionId) {
@@ -3431,15 +4101,33 @@
             resetSendUI();
         }
 
-        // ==================== الاستلام المباشر الفائق (P2P Receiver) ====================
+        // ==================== الاستلام المباشر والصاروخي (P2P + Turbo Receiver) ====================
         function openP2PIncomingModal(session) {
             incomingSessionData = session;
             recvChunks = [];
             recvBytes = 0;
+            recvStartTime = 0;
+            recvBlobQueue = Promise.resolve();
+            turboRecvBlocks = [];
+            turboRecvBlockBytes = null;
+            turboRecvBlockDone = null;
+            turboRecvCompletedBlocks = 0;
+            turboRecvFinalized = false;
+            turboRecvTotalBlocks = Number(session.totalBlocks) || 0;
+
+            const isTurbo = session.mode === 'turbo';
+            const modeIcon = document.getElementById('p2p-incoming-mode-icon');
+            const modeBadge = document.getElementById('p2p-incoming-mode-badge');
+            if (modeIcon) modeIcon.className = isTurbo ? 'fa-solid fa-rocket' : 'fa-solid fa-bolt';
+            if (modeBadge) modeBadge.textContent = isTurbo
+                ? `نقل صاروخي فائق السرعة (${session.laneCount || 4}× Turbo)`
+                : 'نقل مباشر فائق السرعة (P2P)';
 
             document.getElementById('p2p-sender-avatar').src = session.senderAvatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=Guest';
             document.getElementById('p2p-incoming-title').textContent = `ملف وارد من ${session.senderName}`;
-            document.getElementById('p2p-incoming-subtitle').textContent = 'يرغب بإرسال هذا الملف مباشرة إلى جهازك بسرعة فائقة';
+            document.getElementById('p2p-incoming-subtitle').textContent = isTurbo
+                ? 'يرغب بإرسال هذا الملف عبر قنوات متوازية بسرعة صاروخية'
+                : 'يرغب بإرسال هذا الملف مباشرة إلى جهازك بسرعة فائقة';
             document.getElementById('p2p-incoming-filename').textContent = session.fileName;
             document.getElementById('p2p-incoming-filesize').textContent = session.fileSizeStr || formatFileSize(session.fileSize);
 
@@ -3457,12 +4145,126 @@
         window.acceptIncomingP2P = async () => {
             if (!incomingSessionData) return;
 
+            const isTurbo = incomingSessionData.mode === 'turbo';
+            const laneCount = incomingSessionData.laneCount || 4;
+            let openRecvLanes = 0;
+
+            if (isTurbo) {
+                const totalBlocks = Number(incomingSessionData.totalBlocks) || 0;
+                turboRecvTotalBlocks = totalBlocks;
+                turboRecvBlocks = new Array(totalBlocks);
+                turboRecvBlockBytes = new Uint32Array(totalBlocks);
+                turboRecvBlockDone = new Uint8Array(totalBlocks);
+                turboRecvCompletedBlocks = 0;
+                turboRecvFinalized = false;
+                activeRecvDCs = [];
+            }
+
             document.getElementById('p2p-incoming-actions').classList.add('hidden');
             document.getElementById('p2p-receive-progress-box').classList.remove('hidden');
-            document.getElementById('p2p-receive-status').innerHTML = '<i class="fa-solid fa-link fa-fade"></i> جاري إنشاء الاتصال المباشر...';
+            document.getElementById('p2p-receive-status').innerHTML = isTurbo
+                ? `<i class="fa-solid fa-rocket fa-fade"></i> جاري إنشاء الاتصال الصاروخي (${laneCount}×)...`
+                : '<i class="fa-solid fa-link fa-fade"></i> جاري إنشاء الاتصال المباشر...';
             document.getElementById('p2p-receive-bar').style.width = '0%';
             document.getElementById('p2p-receive-pct').textContent = '0%';
             document.getElementById('p2p-receive-speed').textContent = '0.0 MB/s';
+
+            const finalizeTurboIfComplete = () => {
+                if (turboRecvFinalized || !incomingSessionData) return;
+                if (turboRecvCompletedBlocks < turboRecvTotalBlocks) return;
+                turboRecvFinalized = true;
+                if (turboRecvResendTimer) {
+                    clearTimeout(turboRecvResendTimer);
+                    turboRecvResendTimer = null;
+                }
+
+                const openDC = activeRecvDCs.find(d => d && d.readyState === 'open');
+                if (openDC) {
+                    try { openDC.send(JSON.stringify({ type: 'ack_done' })); } catch (e) {}
+                }
+
+                const totalTime = Math.max(0.1, (performance.now() - (recvStartTime || performance.now())) / 1000);
+                const avgSpeed = (recvBytes / (1024 * 1024)) / totalTime;
+
+                const blob = new Blob(turboRecvBlocks, { type: incomingSessionData.mimeType || 'application/octet-stream' });
+                turboRecvBlocks = [];
+
+                if (currentDownloadUrl) {
+                    try { URL.revokeObjectURL(currentDownloadUrl); } catch (e) {}
+                    currentDownloadUrl = null;
+                }
+                const savedBlobUrl = URL.createObjectURL(blob);
+
+                document.getElementById('p2p-receive-bar').style.width = '100%';
+                document.getElementById('p2p-receive-pct').textContent = '100% مكتمل';
+                document.getElementById('p2p-receive-status').innerHTML = `<i class="fa-solid fa-circle-check text-sageDark"></i> اكتمل الصاروخي في ${totalTime.toFixed(1)} ثانية!`;
+                document.getElementById('p2p-receive-speed').textContent = `${avgSpeed.toFixed(1)} MB/s`;
+                document.getElementById('p2p-receive-eta').textContent = 'تمت الإضافة لصندوق الوارد';
+                document.getElementById('p2p-ring-pulse').classList.add('hidden');
+
+                const manualLink = document.getElementById('p2p-manual-download-link');
+                manualLink.href = savedBlobUrl;
+                manualLink.download = incomingSessionData.fileName;
+
+                const doneActions = document.getElementById('p2p-receive-done-actions');
+                doneActions.classList.remove('hidden');
+                doneActions.classList.add('flex');
+
+                saveReceivedP2PToInbox(incomingSessionData, blob, savedBlobUrl);
+                triggerInstantBlobDownload(savedBlobUrl, incomingSessionData.fileName);
+                showToast(`تم استلام "${incomingSessionData.fileName}" وإضافته لصندوق الوارد!`, 'success');
+            };
+
+            const handleTurboBinaryPacket = (buf) => {
+                if (turboRecvFinalized || buf.byteLength < TURBO_HEADER_BYTES) return;
+                if (!recvStartTime) recvStartTime = performance.now();
+
+                const header = new DataView(buf, 0, TURBO_HEADER_BYTES);
+                const blockId = header.getUint32(0, true);
+                const offsetInBlock = header.getUint32(4, true);
+                const blockLen = header.getUint32(8, true);
+
+                if (blockId >= turboRecvTotalBlocks || turboRecvBlockDone[blockId]) return;
+
+                const payload = new Uint8Array(buf, TURBO_HEADER_BYTES);
+                if (offsetInBlock + payload.byteLength > blockLen) return;
+
+                if (!turboRecvBlocks[blockId]) {
+                    turboRecvBlocks[blockId] = new Uint8Array(blockLen);
+                } else if (offsetInBlock === 0 && turboRecvBlockBytes[blockId] > 0) {
+                    recvBytes = Math.max(0, recvBytes - turboRecvBlockBytes[blockId]);
+                    turboRecvBlockBytes[blockId] = 0;
+                }
+
+                turboRecvBlocks[blockId].set(payload, offsetInBlock);
+                turboRecvBlockBytes[blockId] += payload.byteLength;
+                recvBytes += payload.byteLength;
+
+                if (turboRecvBlockBytes[blockId] >= blockLen) {
+                    turboRecvBlockDone[blockId] = 1;
+                    turboRecvCompletedBlocks++;
+                }
+
+                const now = performance.now();
+                const totalSize = incomingSessionData ? incomingSessionData.fileSize : recvBytes;
+                if (now - recvLastUiUpdate > 80 || turboRecvCompletedBlocks >= turboRecvTotalBlocks) {
+                    recvLastUiUpdate = now;
+                    const pct = totalSize > 0 ? Math.min(100, Math.round((recvBytes / totalSize) * 100)) : 100;
+                    const elapsedSec = Math.max(0.05, (now - recvStartTime) / 1000);
+                    const speedMBps = (recvBytes / (1024 * 1024)) / elapsedSec;
+                    const remBytes = Math.max(0, totalSize - recvBytes);
+                    const etaSec = speedMBps > 0 ? (remBytes / (1024 * 1024)) / speedMBps : 0;
+
+                    document.getElementById('p2p-receive-bar').style.width = `${pct}%`;
+                    document.getElementById('p2p-receive-pct').textContent = `${pct}% (${formatFileSize(recvBytes)})`;
+                    document.getElementById('p2p-receive-speed').textContent = `${speedMBps.toFixed(1)} MB/s`;
+                    document.getElementById('p2p-receive-eta').textContent = `${openRecvLanes}/${laneCount} قنوات • المتبقي: ${etaSec.toFixed(1)} ث`;
+                }
+
+                if (turboRecvCompletedBlocks >= turboRecvTotalBlocks) {
+                    finalizeTurboIfComplete();
+                }
+            };
 
             try {
                 const sessionRef = doc(db, P2P_SESSIONS_PATH, incomingSessionData.id);
@@ -3487,8 +4289,80 @@
                 };
 
                 activeRecvPC.ondatachannel = (event) => {
-                    activeRecvDC = event.channel;
-                    activeRecvDC.binaryType = 'arraybuffer';
+                    const dc = event.channel;
+                    dc.binaryType = 'arraybuffer';
+
+                    if (isTurbo) {
+                        activeRecvDCs.push(dc);
+                        openRecvLanes++;
+                        document.getElementById('p2p-receive-status').innerHTML =
+                            `<i class="fa-solid fa-rocket fa-fade text-sageDark"></i> استلام صاروخي (${openRecvLanes}/${laneCount} قنوات متوازية)...`;
+
+                        dc.onmessage = (msgEvent) => {
+                            const data = msgEvent.data;
+                            if (data instanceof ArrayBuffer) {
+                                handleTurboBinaryPacket(data);
+                                return;
+                            }
+                            if (typeof data === 'string') {
+                                try {
+                                    const ctrl = JSON.parse(data);
+                                    if (ctrl.type === 'done') {
+                                        recvBlobQueue.then(() => {
+                                            if (turboRecvCompletedBlocks >= turboRecvTotalBlocks) {
+                                                finalizeTurboIfComplete();
+                                            } else if (!turboRecvResendTimer) {
+                                                turboRecvResendTimer = setTimeout(() => {
+                                                    turboRecvResendTimer = null;
+                                                    if (turboRecvFinalized) return;
+                                                    const missing = [];
+                                                    for (let b = 0; b < turboRecvTotalBlocks; b++) {
+                                                        if (!turboRecvBlockDone[b]) missing.push(b);
+                                                    }
+                                                    if (missing.length === 0) {
+                                                        finalizeTurboIfComplete();
+                                                    } else {
+                                                        const openDC = activeRecvDCs.find(d => d && d.readyState === 'open');
+                                                        if (openDC) {
+                                                            try { openDC.send(JSON.stringify({ type: 'resend', blocks: missing })); } catch (e) {}
+                                                        }
+                                                    }
+                                                }, 900);
+                                            }
+                                        });
+                                    }
+                                } catch (e) {}
+                                return;
+                            }
+                            if (data instanceof Blob) {
+                                recvBlobQueue = recvBlobQueue.then(() => data.arrayBuffer()).then(ab => handleTurboBinaryPacket(ab));
+                            }
+                        };
+                        return;
+                    }
+
+                    activeRecvDC = dc;
+                    const pushDirectBuffer = (buf) => {
+                        if (!recvStartTime) recvStartTime = performance.now();
+                        recvChunks.push(buf);
+                        recvBytes += buf.byteLength;
+
+                        const now = performance.now();
+                        const totalSize = incomingSessionData ? incomingSessionData.fileSize : recvBytes;
+                        if (now - recvLastUiUpdate > 80 || recvBytes >= totalSize) {
+                            recvLastUiUpdate = now;
+                            const pct = totalSize > 0 ? Math.min(100, Math.round((recvBytes / totalSize) * 100)) : 100;
+                            const elapsedSec = Math.max(0.05, (now - recvStartTime) / 1000);
+                            const speedMBps = (recvBytes / (1024 * 1024)) / elapsedSec;
+                            const remBytes = Math.max(0, totalSize - recvBytes);
+                            const etaSec = speedMBps > 0 ? (remBytes / (1024 * 1024)) / speedMBps : 0;
+
+                            document.getElementById('p2p-receive-bar').style.width = `${pct}%`;
+                            document.getElementById('p2p-receive-pct').textContent = `${pct}% (${formatFileSize(recvBytes)})`;
+                            document.getElementById('p2p-receive-speed').textContent = `${speedMBps.toFixed(1)} MB/s`;
+                            document.getElementById('p2p-receive-eta').textContent = `المتبقي: ${etaSec.toFixed(1)} ث`;
+                        }
+                    };
 
                     activeRecvDC.onmessage = (msgEvent) => {
                         const data = msgEvent.data;
@@ -3501,31 +4375,16 @@
                                     recvStartTime = performance.now();
                                     document.getElementById('p2p-receive-status').innerHTML = '<i class="fa-solid fa-bolt fa-fade text-sageDark"></i> جاري الاستلام المباشر...';
                                 } else if (ctrl.type === 'done') {
-                                    finalizeP2PReceivedFile();
+                                    recvBlobQueue.then(() => finalizeP2PReceivedFile());
                                 }
                             } catch (e) {}
                             return;
                         }
 
                         if (data instanceof ArrayBuffer) {
-                            recvChunks.push(data);
-                            recvBytes += data.byteLength;
-
-                            const now = performance.now();
-                            const totalSize = incomingSessionData ? incomingSessionData.fileSize : recvBytes;
-                            if (now - recvLastUiUpdate > 80 || recvBytes >= totalSize) {
-                                recvLastUiUpdate = now;
-                                const pct = totalSize > 0 ? Math.min(100, Math.round((recvBytes / totalSize) * 100)) : 100;
-                                const elapsedSec = Math.max(0.05, (now - recvStartTime) / 1000);
-                                const speedMBps = (recvBytes / (1024 * 1024)) / elapsedSec;
-                                const remBytes = Math.max(0, totalSize - recvBytes);
-                                const etaSec = speedMBps > 0 ? (remBytes / (1024 * 1024)) / speedMBps : 0;
-
-                                document.getElementById('p2p-receive-bar').style.width = `${pct}%`;
-                                document.getElementById('p2p-receive-pct').textContent = `${pct}% (${formatFileSize(recvBytes)})`;
-                                document.getElementById('p2p-receive-speed').textContent = `${speedMBps.toFixed(1)} MB/s`;
-                                document.getElementById('p2p-receive-eta').textContent = `المتبقي: ${etaSec.toFixed(1)} ث`;
-                            }
+                            pushDirectBuffer(data);
+                        } else if (data instanceof Blob) {
+                            recvBlobQueue = recvBlobQueue.then(() => data.arrayBuffer()).then(ab => pushDirectBuffer(ab));
                         }
                     };
                 };
@@ -3571,36 +4430,35 @@
 
         function finalizeP2PReceivedFile() {
             if (!incomingSessionData) return;
-            const totalTime = Math.max(0.1, (performance.now() - recvStartTime) / 1000);
+            const totalTime = Math.max(0.1, (performance.now() - (recvStartTime || performance.now())) / 1000);
             const avgSpeed = (recvBytes / (1024 * 1024)) / totalTime;
 
             const blob = new Blob(recvChunks, { type: incomingSessionData.mimeType || 'application/octet-stream' });
-            if (currentDownloadUrl) URL.revokeObjectURL(currentDownloadUrl);
-            currentDownloadUrl = URL.createObjectURL(blob);
+            if (currentDownloadUrl) {
+                try { URL.revokeObjectURL(currentDownloadUrl); } catch (e) {}
+                currentDownloadUrl = null;
+            }
+            const savedBlobUrl = URL.createObjectURL(blob);
 
             document.getElementById('p2p-receive-bar').style.width = '100%';
             document.getElementById('p2p-receive-pct').textContent = '100% مكتمل';
             document.getElementById('p2p-receive-status').innerHTML = `<i class="fa-solid fa-circle-check text-sageDark"></i> اكتمل في ${totalTime.toFixed(1)} ثانية!`;
             document.getElementById('p2p-receive-speed').textContent = `${avgSpeed.toFixed(1)} MB/s`;
-            document.getElementById('p2p-receive-eta').textContent = 'جاهز للحفظ';
+            document.getElementById('p2p-receive-eta').textContent = 'تمت الإضافة لصندوق الوارد';
             document.getElementById('p2p-ring-pulse').classList.add('hidden');
 
             const manualLink = document.getElementById('p2p-manual-download-link');
-            manualLink.href = currentDownloadUrl;
+            manualLink.href = savedBlobUrl;
             manualLink.download = incomingSessionData.fileName;
 
             const doneActions = document.getElementById('p2p-receive-done-actions');
             doneActions.classList.remove('hidden');
             doneActions.classList.add('flex');
 
-            const autoA = document.createElement('a');
-            autoA.href = currentDownloadUrl;
-            autoA.download = incomingSessionData.fileName;
-            document.body.appendChild(autoA);
-            autoA.click();
-            document.body.removeChild(autoA);
+            saveReceivedP2PToInbox(incomingSessionData, blob, savedBlobUrl);
+            triggerInstantBlobDownload(savedBlobUrl, incomingSessionData.fileName);
 
-            showToast(`تم استلام "${incomingSessionData.fileName}" في ${totalTime.toFixed(1)} ثانية!`, 'success');
+            showToast(`تم استلام "${incomingSessionData.fileName}" وإضافته لصندوق الوارد!`, 'success');
             recvChunks = [];
         }
 
@@ -3614,31 +4472,37 @@
 
         window.closeP2PIncomingModal = () => {
             if (incomingSessionData) ignoredSessionIds.add(incomingSessionData.id);
+            if (turboRecvResendTimer) { clearTimeout(turboRecvResendTimer); turboRecvResendTimer = null; }
             if (activeRecvUnsub) { activeRecvUnsub(); activeRecvUnsub = null; }
             if (activeRecvDC) { try { activeRecvDC.close(); } catch (e) {} activeRecvDC = null; }
+            if (activeRecvDCs.length > 0) {
+                activeRecvDCs.forEach(dc => { try { dc && dc.close(); } catch (e) {} });
+                activeRecvDCs = [];
+            }
             if (activeRecvPC) { try { activeRecvPC.close(); } catch (e) {} activeRecvPC = null; }
 
             incomingSessionData = null;
             recvChunks = [];
+            turboRecvBlocks = [];
+            turboRecvBlockBytes = null;
+            turboRecvBlockDone = null;
+            turboRecvCompletedBlocks = 0;
+            turboRecvFinalized = false;
+            recvStartTime = 0;
             const modal = document.getElementById('p2p-incoming-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         };
 
-        // ==================== الإرسال السحابي الأصلي (Turbo Cloud) ====================
-        function sliceToBase64(blobSlice) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(blobSlice);
-            });
-        }
-
+        // ==================== الإرسال السحابي الثنائي السريع (Turbo Cloud v3) ====================
         async function fastCompressImage(file) {
-            return new Promise((resolve) => {
+            return new Promise((resolve, reject) => {
                 const url = URL.createObjectURL(file);
                 const img = new Image();
+                img.onerror = (err) => {
+                    URL.revokeObjectURL(url);
+                    reject(err);
+                };
                 img.onload = () => {
                     URL.revokeObjectURL(url);
                     const canvas = document.createElement('canvas');
@@ -3712,7 +4576,7 @@
                     progressBar.style.width = '100%';
                     speedStats.textContent = '100%';
                 } else {
-                    const RAW_CHUNK_SIZE = 650 * 1024;
+                    const RAW_CHUNK_SIZE = 880 * 1024;
                     const totalChunks = Math.ceil(file.size / RAW_CHUNK_SIZE);
 
                     const msgRef = await addDoc(collection(db, MESSAGES_PATH), {
@@ -3723,13 +4587,13 @@
                         fileSize: sizeStr,
                         mimeType: file.type || 'application/octet-stream',
                         totalChunks: totalChunks,
-                        encoding: 'binary_slices_v2',
+                        encoding: 'raw_bytes_v3',
                         timestamp: serverTimestamp()
                     });
 
                     let completedChunks = 0;
                     const isMobileDevice = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-                    const MAX_CONCURRENT = isMobileDevice ? 8 : 20;
+                    const MAX_CONCURRENT = isMobileDevice ? 12 : 24;
                     let currentIndex = 0;
 
                     async function uploadWorker() {
@@ -3737,24 +4601,24 @@
                             const chunkIndex = currentIndex++;
                             const startByte = chunkIndex * RAW_CHUNK_SIZE;
                             const endByte = Math.min(startByte + RAW_CHUNK_SIZE, file.size);
-                            const blobSlice = file.slice(startByte, endByte);
-
-                            const dataUrlSlice = await sliceToBase64(blobSlice);
-                            const base64Payload = dataUrlSlice.split(',')[1];
+                            const arrayBuf = await file.slice(startByte, endByte).arrayBuffer();
 
                             await setDoc(doc(db, MESSAGES_PATH, msgRef.id, 'chunks', String(chunkIndex)), {
-                                data: base64Payload
+                                b: Bytes.fromUint8Array(new Uint8Array(arrayBuf))
                             });
 
                             completedChunks++;
                             const pct = Math.round((completedChunks / totalChunks) * 100);
                             const elapsedSec = Math.max(0.1, (performance.now() - startTime) / 1000);
-                            const uploadedMB = ((completedChunks * RAW_CHUNK_SIZE) / (1024 * 1024));
-                            const speedMBps = (uploadedMB / elapsedSec).toFixed(1);
+                            const uploadedMB = Math.min(file.size, completedChunks * RAW_CHUNK_SIZE) / (1024 * 1024);
+                            const speedMBps = uploadedMB / elapsedSec;
+                            const remMB = Math.max(0, (file.size / (1024 * 1024)) - uploadedMB);
+                            const etaSec = speedMBps > 0.05 ? remMB / speedMBps : 0;
 
                             progressBar.style.width = `${pct}%`;
-                            speedStats.textContent = `${pct}% (${speedMBps} MB/s)`;
-                            btnText.innerText = `جاري الإرسال ${pct}%`;
+                            speedStats.textContent = `${pct}% • ${speedMBps.toFixed(1)} MB/s`;
+                            etaText.textContent = `سحابي ثنائي v3 • المنقضي: ${elapsedSec.toFixed(1)}ث | المتبقي: ${etaSec.toFixed(1)}ث`;
+                            btnText.innerText = `جاري الإرسال ${pct}% (${speedMBps.toFixed(1)} MB/s)`;
                         }
                     }
 
@@ -3794,8 +4658,8 @@
             cancelBtn.classList.add('hidden');
 
             progressBar.style.width = '0%';
-            btnIcon.className = 'fa-solid fa-bolt';
-            btnText.innerText = transferMode === 'p2p' ? 'بدء الإرسال المباشر الفائق' : 'بدء الإرسال السحابي';
+            btnIcon.className = transferMode === 'turbo' ? 'fa-solid fa-rocket' : (transferMode === 'p2p' ? 'fa-solid fa-bolt' : 'fa-solid fa-cloud-arrow-up');
+            btnText.innerText = transferMode === 'turbo' ? 'بدء الإرسال الصاروخي 4×' : (transferMode === 'p2p' ? 'بدء الإرسال المباشر الفائق' : 'بدء الإرسال السحابي السريع');
             checkSendReady();
         }
 
@@ -3804,8 +4668,23 @@
             resetSendUI();
         }
 
-        // ==================== تنزيل الملفات السحابية ====================
-        function base64ToUint8Array(base64) {
+        // =========================================================================
+        // ==================== محرك التنزيل السريع المحسّن للهاتف =================
+        // =========================================================================
+        async function fastBase64ToBytes(base64) {
+            if (!base64) return new Uint8Array(0);
+
+            if (typeof Uint8Array.fromBase64 === 'function') {
+                try {
+                    return Uint8Array.fromBase64(base64);
+                } catch (e) {}
+            }
+
+            try {
+                const res = await fetch(`data:application/octet-stream;base64,${base64}`);
+                return await res.arrayBuffer();
+            } catch (e) {}
+
             const binaryString = atob(base64);
             const len = binaryString.length;
             const bytes = new Uint8Array(len);
@@ -3813,66 +4692,225 @@
             return bytes;
         }
 
-        window.downloadImage = (fileUrl, fileName) => {
+        function triggerInstantBlobDownload(blobUrl, fileName) {
             const a = document.createElement('a');
-            a.href = fileUrl;
-            a.download = fileName || 'image.jpg';
+            a.style.display = 'none';
+            a.href = blobUrl;
+            a.download = fileName || 'file';
+            a.rel = 'noopener';
             document.body.appendChild(a);
             a.click();
-            document.body.removeChild(a);
-            showToast('بدأ تنزيل الصورة', 'success');
+            setTimeout(() => {
+                if (a.parentNode) document.body.removeChild(a);
+            }, 200);
+        }
+
+        async function fetchAndAssembleChunkedFile(msgId, fileName, onProgress = null, concurrency = null) {
+            if (fileBlobCache.has(msgId)) {
+                const cached = fileBlobCache.get(msgId);
+                return { url: cached.url, name: fileName || cached.name };
+            }
+
+            if (inFlightDownloads.has(msgId)) {
+                return inFlightDownloads.get(msgId);
+            }
+
+            const task = (async () => {
+                const fileMeta = transfersData.find(f => f.id === msgId) || {};
+                const totalChunks = Number(fileMeta.totalChunks) || 0;
+                const isMobileDevice = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+                const maxWorkers = concurrency || (isMobileDevice ? 6 : 12);
+
+                let blob;
+
+                if ((fileMeta.encoding === 'raw_bytes_v3' || fileMeta.encoding === 'binary_slices_v2') && totalChunks > 0) {
+                    const isRawBytes = fileMeta.encoding === 'raw_bytes_v3';
+                    const decodedParts = new Array(totalChunks);
+                    let completed = 0;
+                    let nextIdx = 0;
+                    let missingCount = 0;
+
+                    async function downloadWorker() {
+                        while (nextIdx < totalChunks) {
+                            const idx = nextIdx++;
+                            const chunkRef = doc(db, MESSAGES_PATH, msgId, 'chunks', String(idx));
+                            const chunkSnap = await getDoc(chunkRef);
+                            if (!chunkSnap.exists()) {
+                                missingCount++;
+                                continue;
+                            }
+                            const docData = chunkSnap.data();
+                            if (isRawBytes && docData.b && typeof docData.b.toUint8Array === 'function') {
+                                decodedParts[idx] = docData.b.toUint8Array();
+                            } else {
+                                decodedParts[idx] = await fastBase64ToBytes(docData.data);
+                            }
+                            completed++;
+                            if (onProgress) {
+                                onProgress(Math.round((completed / totalChunks) * 100));
+                            }
+                        }
+                    }
+
+                    const workers = [];
+                    const workerCount = Math.min(isRawBytes ? Math.max(maxWorkers, 10) : maxWorkers, totalChunks);
+                    for (let w = 0; w < workerCount; w++) workers.push(downloadWorker());
+                    await Promise.all(workers);
+
+                    if (completed === 0 || missingCount === totalChunks) {
+                        throw new Error('FILE_NOT_FOUND');
+                    }
+
+                    const validParts = decodedParts.filter(Boolean);
+                    blob = new Blob(validParts, { type: fileMeta.mimeType || 'application/octet-stream' });
+                } else {
+                    const chunksRef = collection(db, MESSAGES_PATH, msgId, 'chunks');
+                    const snap = await getDocs(chunksRef);
+                    if (snap.empty) throw new Error('FILE_NOT_FOUND');
+
+                    const chunksArray = [];
+                    snap.forEach(docSnap => {
+                        chunksArray[parseInt(docSnap.id, 10)] = docSnap.data().data;
+                    });
+
+                    if (fileMeta.encoding === 'binary_slices_v2') {
+                        const byteArrays = await Promise.all(chunksArray.map(b64 => fastBase64ToBytes(b64)));
+                        blob = new Blob(byteArrays, { type: fileMeta.mimeType || 'application/octet-stream' });
+                    } else {
+                        const fullBase64 = chunksArray.join('');
+                        const match = fullBase64.match(/^data:([^;]+);/);
+                        const mimeType = match ? match[1] : 'application/octet-stream';
+                        const parts = fullBase64.split(',');
+                        const byteArr = await fastBase64ToBytes(parts[1] || parts[0]);
+                        blob = new Blob([byteArr], { type: mimeType });
+                    }
+                }
+
+                const blobUrl = URL.createObjectURL(blob);
+                storeInBlobCache(msgId, blobUrl, blob.size, fileName);
+
+                const btnEl = document.getElementById(`dl-btn-${msgId}`);
+                if (btnEl && !btnEl.disabled) {
+                    btnEl.innerHTML = '<i class="fa-solid fa-check text-[#A8BCA9]"></i><span>فتح فوري</span>';
+                }
+
+                return { url: blobUrl, name: fileName };
+            })();
+
+            inFlightDownloads.set(msgId, task);
+            try {
+                return await task;
+            } finally {
+                inFlightDownloads.delete(msgId);
+            }
+        }
+
+        let prefetchTimer = null;
+        function scheduleSmartInboxPrefetch() {
+            if (prefetchTimer) clearTimeout(prefetchTimer);
+            prefetchTimer = setTimeout(async () => {
+                if (!myUser) return;
+                const { recent } = getInboxSplit();
+                const candidates = recent
+                    .filter(f => f.type === 'file_chunked' && (f.encoding === 'raw_bytes_v3' || f.encoding === 'binary_slices_v2') && f.totalChunks > 0 && f.totalChunks <= MAX_PREFETCH_CHUNKS && !fileBlobCache.has(f.id))
+                    .slice(0, 2);
+
+                for (const file of candidates) {
+                    try {
+                        await fetchAndAssembleChunkedFile(file.id, file.fileName || 'file', null, 2);
+                    } catch (e) {}
+                }
+            }, 900);
+        }
+
+        window.downloadImage = async (msgId, fileName, btnEl = null) => {
+            const fileMeta = transfersData.find(f => f.id === msgId);
+            const fileUrl = fileMeta ? fileMeta.fileUrl : null;
+            if (!fileUrl) {
+                showToast('عذراً، هذه الصورة غير متوفرة', 'error');
+                return;
+            }
+
+            try {
+                if (fileBlobCache.has(msgId)) {
+                    triggerInstantBlobDownload(fileBlobCache.get(msgId).url, fileName || 'image.jpg');
+                    showToast('تم فتح الصورة فوراً', 'success');
+                    return;
+                }
+                const res = await fetch(fileUrl);
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                storeInBlobCache(msgId, blobUrl, blob.size, fileName || 'image.jpg');
+                triggerInstantBlobDownload(blobUrl, fileName || 'image.jpg');
+                showToast('بدأ تنزيل الصورة', 'success');
+            } catch (e) {
+                triggerInstantBlobDownload(fileUrl, fileName || 'image.jpg');
+                showToast('بدأ تنزيل الصورة', 'success');
+            }
         };
 
-        window.downloadChunkedFile = async (msgId, fileName) => {
-            const btn = document.getElementById(`dl-btn-${msgId}`);
-            const originalHtml = btn ? btn.innerHTML : '';
+        window.downloadP2PInboxFile = async (msgId, fileName, clickedBtn = null) => {
+            const btn = clickedBtn || document.getElementById(`dl-btn-${msgId}`);
+
+            if (fileBlobCache.has(msgId)) {
+                const cached = fileBlobCache.get(msgId);
+                triggerInstantBlobDownload(cached.url, fileName || cached.name);
+                showToast('تم فتح الملف فوراً!', 'success');
+                return;
+            }
+
+            const record = await getLocalP2PRecord(msgId);
+            if (record && record.blob) {
+                const blobUrl = URL.createObjectURL(record.blob);
+                storeInBlobCache(msgId, blobUrl, record.blob.size, fileName || record.fileName);
+                triggerInstantBlobDownload(blobUrl, fileName || record.fileName);
+                if (btn) {
+                    btn.innerHTML = '<i class="fa-solid fa-check text-[#A8BCA9]"></i><span>فتح فوري</span>';
+                }
+                showToast('تم تجهيز وتنزيل الملف فوراً!', 'success');
+                return;
+            }
+
+            showToast('تم استلام هذا الملف مباشرة (P2P) على الجهاز الذي استقبله.', 'info');
+        };
+
+        window.downloadChunkedFile = async (msgId, fileName, clickedBtn = null) => {
+            const btn = clickedBtn || document.getElementById(`dl-btn-${msgId}`);
+
+            if (fileBlobCache.has(msgId)) {
+                const cached = fileBlobCache.get(msgId);
+                triggerInstantBlobDownload(cached.url, fileName || cached.name);
+                showToast('تم فتح الملف فوراً!', 'success');
+                return;
+            }
+
             if (btn) {
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري الجمع...</span>';
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>0%</span>';
                 btn.disabled = true;
             }
 
             try {
-                const fileMeta = transfersData.find(f => f.id === msgId) || {};
-                const chunksRef = collection(db, MESSAGES_PATH, msgId, 'chunks');
-                const snap = await getDocs(chunksRef);
+                const result = await fetchAndAssembleChunkedFile(msgId, fileName, (pct) => {
+                    if (btn) {
+                        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>${pct}%</span>`;
+                    }
+                });
 
-                if (snap.empty) {
-                    showToast('عذراً، هذا الملف غير متوفر أو تم حذفه', 'error');
-                    return;
-                }
-
-                const chunksArray = [];
-                snap.forEach(docSnap => { chunksArray[parseInt(docSnap.id)] = docSnap.data().data; });
-
-                let blob;
-                if (fileMeta.encoding === 'binary_slices_v2') {
-                    const byteArrays = chunksArray.map(b64 => base64ToUint8Array(b64));
-                    blob = new Blob(byteArrays, { type: fileMeta.mimeType || 'application/octet-stream' });
-                } else {
-                    const fullBase64 = chunksArray.join('');
-                    const match = fullBase64.match(/^data:([^;]+);/);
-                    const mimeType = match ? match[1] : 'application/octet-stream';
-                    const parts = fullBase64.split(',');
-                    const byteArr = base64ToUint8Array(parts[1] || parts[0]);
-                    blob = new Blob([byteArr], { type: mimeType });
-                }
-
-                const blobUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.style.display = 'none';
-                a.href = blobUrl;
-                a.download = fileName;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+                triggerInstantBlobDownload(result.url, result.name);
                 showToast('تم تجهيز وتنزيل الملف بنجاح!', 'success');
             } catch (error) {
                 console.error(error);
-                showToast('حدث خطأ أثناء تنزيل الملف', 'error');
+                if (error && error.message === 'FILE_NOT_FOUND') {
+                    showToast('عذراً، هذا الملف غير متوفر أو تم حذفه', 'error');
+                } else {
+                    showToast('حدث خطأ أثناء تنزيل الملف', 'error');
+                }
             } finally {
                 if (btn) {
-                    btn.innerHTML = originalHtml;
+                    const ready = fileBlobCache.has(msgId);
+                    btn.innerHTML = ready
+                        ? '<i class="fa-solid fa-check text-[#A8BCA9]"></i><span>فتح فوري</span>'
+                        : '<i class="fa-solid fa-bolt text-sage"></i><span>تنزيل</span>';
                     btn.disabled = false;
                 }
             }

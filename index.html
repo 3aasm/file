@@ -1926,23 +1926,30 @@
                             </button>
                         </div>
 
-                        <!-- منطقة الملف -->
+                        <!-- منطقة الملف أو المجلد -->
                         <div class="sm:col-span-7">
-                            <input type="file" id="file-upload-input" class="hidden"
+                            <input type="file" id="file-upload-input" class="hidden" multiple
                                 onchange="handleFileSelection(event)">
+                            <input type="file" id="folder-upload-input" class="hidden" webkitdirectory directory multiple
+                                onchange="handleFolderSelection(event)">
                             <div id="dropzone" onclick="document.getElementById('file-upload-input').click()"
                                 class="charcoal-dropzone rounded-3xl p-3.5 flex items-center justify-center cursor-pointer min-h-[76px] text-center">
-                                <div id="file-preview-area" class="w-full flex items-center justify-center gap-3">
-                                    <div
-                                        class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-base text-[#B9CCB9] shrink-0">
-                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <div id="file-preview-area" class="w-full flex items-center justify-between gap-2.5">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <div
+                                            class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-base text-[#B9CCB9] shrink-0">
+                                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        </div>
+                                        <div class="text-right min-w-0">
+                                            <h3 class="text-white font-bold text-xs sm:text-sm leading-tight truncate">اضغط لاختيار ملف أو اسحب مجلداً</h3>
+                                            <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5 truncate">الحد الأقصى 100MB (مجاني)</p>
+                                        </div>
                                     </div>
-                                    <div class="text-right">
-                                        <h3 class="text-white font-bold text-xs sm:text-sm leading-tight">اضغط لاختيار
-                                            ملف أو اسحبه</h3>
-                                        <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5">الحد الأقصى
-                                            100MB (مجاني)</p>
-                                    </div>
+                                    <button type="button" onclick="openFolderPicker(event)" title="اختيار مجلد كامل يحتوي على ملفات"
+                                        class="bubble-btn px-3 py-2 rounded-2xl bg-sage/25 hover:bg-sage/40 border border-sage/35 text-[#D2E2D3] text-[11px] font-extrabold flex items-center gap-1.5 shrink-0">
+                                        <i class="fa-solid fa-folder-open text-xs"></i>
+                                        <span>مجلد</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -2222,25 +2229,33 @@
                             class="text-[10px] font-black px-2.5 py-1 rounded-full bg-amber-400/20 text-[#F6D365] shrink-0">ترقية</span>
                     </button>
 
-                    <!-- منطقة اختيار أو سحب الملفات للتخزين (يدعم عدة ملفات دفعة واحدة) -->
+                    <!-- منطقة اختيار أو سحب الملفات أو المجلدات للتخزين -->
                     <div>
                         <input type="file" id="vault-file-input" class="hidden" multiple
                             onchange="handleVaultFileSelection(event)">
+                        <input type="file" id="vault-folder-input" class="hidden" webkitdirectory directory multiple
+                            onchange="handleVaultFolderSelection(event)">
                         <div id="vault-dropzone" onclick="document.getElementById('vault-file-input').click()"
-                            class="charcoal-dropzone rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-center gap-3.5 cursor-pointer min-h-[96px] text-center sm:text-right">
-                            <div
-                                class="w-12 h-12 rounded-2xl bg-sage/20 border border-sage/30 flex items-center justify-center text-lg text-[#B9CCB9] shrink-0">
-                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            class="charcoal-dropzone rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5 cursor-pointer min-h-[96px] text-center sm:text-right">
+                            <div class="flex flex-col sm:flex-row items-center gap-3.5 min-w-0">
+                                <div
+                                    class="w-12 h-12 rounded-2xl bg-sage/20 border border-sage/30 flex items-center justify-center text-lg text-[#B9CCB9] shrink-0">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="text-white font-black text-xs sm:text-sm leading-tight">
+                                        اضغط لرفع ملفات إلى مساحتك أو اسحب ملفات / مجلداً هنا
+                                    </h3>
+                                    <p id="vault-dropzone-hint" class="text-white/60 text-[11px] font-semibold mt-1">
+                                        يدعم الصور، الفيديوهات، المستندات، وتخزين مجلد كامل يحتوي على ملفات بداخله
+                                    </p>
+                                </div>
                             </div>
-                            <div class="min-w-0">
-                                <h3 class="text-white font-black text-xs sm:text-sm leading-tight">
-                                    اضغط لرفع ملفات إلى مساحتك أو اسحبها هنا
-                                </h3>
-                                <p id="vault-dropzone-hint" class="text-white/60 text-[11px] font-semibold mt-1">
-                                    يمكنك تخزين الصور، الفيديوهات، المستندات والملفات المضغوطة (ملف واحد أو عدة ملفات
-                                    معاً)
-                                </p>
-                            </div>
+                            <button type="button" onclick="openVaultFolderPicker(event)" title="تخزين مجلد كامل"
+                                class="bubble-btn px-4 py-2.5 rounded-2xl bg-sage/25 hover:bg-sage/40 border border-sage/35 text-[#D2E2D3] text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-folder-open text-xs"></i>
+                                <span>رفع مجلد</span>
+                            </button>
                         </div>
                     </div>
 
@@ -4347,9 +4362,12 @@
                 modeBadgeHTML = `<span class="text-[10px] font-black text-sageDark bg-sage/20 border border-sage/30 px-2 py-0.5 rounded-full inline-flex items-center gap-1"><i class="fa-solid fa-rocket text-[9px]"></i> صاروخي P2P</span>`;
             }
 
+            const isZipFolder = (fileNameDisplay || '').toLowerCase().endsWith('.zip') || (file.mimeType || '').toLowerCase().includes('zip');
             const iconBox = isImage
                 ? `<div class="w-12 h-12 bg-sage/15 border border-sage/25 text-sageDark rounded-2xl flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-image"></i></div>`
-                : `<div class="w-12 h-12 bg-charcoal text-white rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-sm"><i class="fa-solid fa-file-zipper"></i></div>`;
+                : (isZipFolder
+                    ? `<div class="w-12 h-12 bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-[#F5CE6B] rounded-2xl flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-folder-open"></i></div>`
+                    : `<div class="w-12 h-12 bg-charcoal text-white rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-sm"><i class="fa-solid fa-file-zipper"></i></div>`);
 
             const viewBtn = `<button id="view-btn-${file.id}" onpointerenter="preloadFileForInstantView('${file.id}', '${safeName}')" ontouchstart="preloadFileForInstantView('${file.id}', '${safeName}')" onclick="viewFileDirectly('${file.id}', '${safeName}', this)" class="bubble-btn ${isArchive ? 'flex-1 justify-center' : 'shrink-0'} bg-sage hover:bg-sageDark text-white text-xs font-bold py-2.5 px-3.5 rounded-full transition-all flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-eye"></i><span>عرض</span></button>`;
 
@@ -4806,57 +4824,482 @@
             navigate('home');
         };
 
-        window.handleFileSelection = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
+        // =========================================================================
+        // ====== محرك حزم المجلدات والملفات المتداخلة (Zero-Dep ZIP Packer/Reader) ==
+        // =========================================================================
+        const ZIP_CRC32_TABLE = (() => {
+            const table = new Uint32Array(256);
+            for (let i = 0; i < 256; i++) {
+                let c = i;
+                for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                table[i] = c >>> 0;
+            }
+            return table;
+        })();
+
+        async function computeBlobCrc32(blob) {
+            const CHUNK = 4 * 1024 * 1024;
+            let crc = 0xFFFFFFFF;
+            for (let off = 0; off < blob.size; off += CHUNK) {
+                const ab = await readBlobAsArrayBuffer(blob.slice(off, Math.min(off + CHUNK, blob.size)));
+                const u8 = new Uint8Array(ab);
+                for (let i = 0; i < u8.length; i++) {
+                    crc = ZIP_CRC32_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+                }
+            }
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+
+        function toZipDosDateTime(ms) {
+            const d = new Date(ms || Date.now());
+            const year = Math.max(1980, d.getFullYear());
+            const dosTime = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() >> 1) & 0x1F);
+            const dosDate = (((year - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+            return { dosTime, dosDate };
+        }
+
+        function sanitizeZipEntryPath(rawPath) {
+            return String(rawPath || 'file')
+                .replace(/\\/g, '/')
+                .replace(/^\/+/, '')
+                .split('/')
+                .filter(seg => seg && seg !== '.' && seg !== '..')
+                .join('/') || 'file';
+        }
+
+        function guessMimeFromName(fileName) {
+            const ext = (fileName || '').split('.').pop().toLowerCase();
+            const map = {
+                jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
+                webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp', avif: 'image/avif',
+                mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', m4v: 'video/mp4',
+                mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac',
+                pdf: 'application/pdf', txt: 'text/plain', json: 'application/json',
+                html: 'text/html', css: 'text/css', js: 'text/javascript', md: 'text/markdown',
+                csv: 'text/csv', xml: 'application/xml', zip: 'application/zip'
+            };
+            return map[ext] || 'application/octet-stream';
+        }
+
+        async function packEntriesToZipFile(entries, archiveBaseName = 'مجلد_ملفات', onProgress = null) {
+            const encoder = new TextEncoder();
+            const zipParts = [];
+            const centralHeaders = [];
+            const usedPaths = new Set();
+            let offset = 0;
+
+            const filtered = entries.filter(item => {
+                if (!item || !item.file) return false;
+                const name = (item.file.name || '').toLowerCase();
+                if (entries.length > 1 && (name === '.ds_store' || name === 'thumbs.db' || name === 'desktop.ini')) return false;
+                return true;
+            });
+            const finalEntries = filtered.length > 0 ? filtered : entries.filter(item => item && item.file);
+
+            for (let i = 0; i < finalEntries.length; i++) {
+                const { file } = finalEntries[i];
+                let entryPath = sanitizeZipEntryPath(finalEntries[i].path || file.webkitRelativePath || file.name);
+                if (usedPaths.has(entryPath)) {
+                    const dot = entryPath.lastIndexOf('.');
+                    let n = 2;
+                    let candidate = dot > 0 ? `${entryPath.slice(0, dot)} (${n})${entryPath.slice(dot)}` : `${entryPath} (${n})`;
+                    while (usedPaths.has(candidate)) {
+                        n++;
+                        candidate = dot > 0 ? `${entryPath.slice(0, dot)} (${n})${entryPath.slice(dot)}` : `${entryPath} (${n})`;
+                    }
+                    entryPath = candidate;
+                }
+                usedPaths.add(entryPath);
+
+                const nameBytes = encoder.encode(entryPath);
+                const crc = await computeBlobCrc32(file);
+                const size = file.size >>> 0;
+                const { dosTime, dosDate } = toZipDosDateTime(file.lastModified);
+
+                // Local File Header (30 bytes + name)
+                const localHeader = new Uint8Array(30 + nameBytes.length);
+                const lv = new DataView(localHeader.buffer);
+                lv.setUint32(0, 0x04034b50, true);
+                lv.setUint16(4, 20, true);
+                lv.setUint16(6, 0x0800, true); // UTF-8
+                lv.setUint16(8, 0, true);      // STORE (فوري بدون تأخير ضغط)
+                lv.setUint16(10, dosTime, true);
+                lv.setUint16(12, dosDate, true);
+                lv.setUint32(14, crc, true);
+                lv.setUint32(18, size, true);
+                lv.setUint32(22, size, true);
+                lv.setUint16(26, nameBytes.length, true);
+                lv.setUint16(28, 0, true);
+                localHeader.set(nameBytes, 30);
+
+                // Central Directory Header (46 bytes + name)
+                const cdHeader = new Uint8Array(46 + nameBytes.length);
+                const cv = new DataView(cdHeader.buffer);
+                cv.setUint32(0, 0x02014b50, true);
+                cv.setUint16(4, 20, true);
+                cv.setUint16(6, 20, true);
+                cv.setUint16(8, 0x0800, true); // UTF-8
+                cv.setUint16(10, 0, true);     // STORE
+                cv.setUint16(12, dosTime, true);
+                cv.setUint16(14, dosDate, true);
+                cv.setUint32(16, crc, true);
+                cv.setUint32(20, size, true);
+                cv.setUint32(24, size, true);
+                cv.setUint16(28, nameBytes.length, true);
+                cv.setUint16(30, 0, true);
+                cv.setUint16(32, 0, true);
+                cv.setUint16(34, 0, true);
+                cv.setUint16(36, 0, true);
+                cv.setUint32(38, 0, true);
+                cv.setUint32(42, offset >>> 0, true);
+                cdHeader.set(nameBytes, 46);
+
+                zipParts.push(localHeader, file);
+                centralHeaders.push(cdHeader);
+                offset += localHeader.length + file.size;
+
+                if (onProgress) onProgress(i + 1, finalEntries.length);
+            }
+
+            const cdOffset = offset >>> 0;
+            let cdSize = 0;
+            for (const h of centralHeaders) {
+                zipParts.push(h);
+                cdSize += h.length;
+            }
+
+            const eocd = new Uint8Array(22);
+            const ev = new DataView(eocd.buffer);
+            ev.setUint32(0, 0x06054b50, true);
+            ev.setUint16(4, 0, true);
+            ev.setUint16(6, 0, true);
+            ev.setUint16(8, centralHeaders.length, true);
+            ev.setUint16(10, centralHeaders.length, true);
+            ev.setUint32(12, cdSize >>> 0, true);
+            ev.setUint32(16, cdOffset, true);
+            ev.setUint16(20, 0, true);
+            zipParts.push(eocd);
+
+            const cleanBase = String(archiveBaseName || 'مجلد_ملفات').replace(/[<>:"/\\|?*]+/g, '_').trim() || 'مجلد_ملفات';
+            const finalName = cleanBase.toLowerCase().endsWith('.zip') ? cleanBase : `${cleanBase}.zip`;
+            const zipFile = new File(zipParts, finalName, { type: 'application/zip', lastModified: Date.now() });
+            zipFile._bundleCount = finalEntries.length;
+            return zipFile;
+        }
+
+        function parseZipArchive(arrayBuffer) {
+            const u8 = new Uint8Array(arrayBuffer);
+            const dv = new DataView(arrayBuffer);
+            const minStart = Math.max(0, u8.length - 65557);
+            let eocdPos = -1;
+            for (let i = u8.length - 22; i >= minStart; i--) {
+                if (dv.getUint32(i, true) === 0x06054b50) {
+                    eocdPos = i;
+                    break;
+                }
+            }
+            if (eocdPos < 0) throw new Error('NOT_A_ZIP');
+
+            const totalEntries = dv.getUint16(eocdPos + 10, true);
+            const cdOffset = dv.getUint32(eocdPos + 16, true);
+            const decoder = new TextDecoder('utf-8');
+            const files = [];
+            let ptr = cdOffset;
+
+            for (let idx = 0; idx < totalEntries && ptr + 46 <= u8.length; idx++) {
+                if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+                const method = dv.getUint16(ptr + 10, true);
+                const compSize = dv.getUint32(ptr + 20, true);
+                const uncompSize = dv.getUint32(ptr + 24, true);
+                const nameLen = dv.getUint16(ptr + 28, true);
+                const extraLen = dv.getUint16(ptr + 30, true);
+                const commentLen = dv.getUint16(ptr + 32, true);
+                const localOffset = dv.getUint32(ptr + 42, true);
+                const nameBytes = u8.subarray(ptr + 46, ptr + 46 + nameLen);
+                const fullPath = decoder.decode(nameBytes);
+                ptr += 46 + nameLen + extraLen + commentLen;
+
+                if (!fullPath || fullPath.endsWith('/') || fullPath.startsWith('__MACOSX/') || fullPath.endsWith('/.DS_Store')) continue;
+                if (localOffset + 30 > u8.length || dv.getUint32(localOffset, true) !== 0x04034b50) continue;
+
+                const lfNameLen = dv.getUint16(localOffset + 26, true);
+                const lfExtraLen = dv.getUint16(localOffset + 28, true);
+                const dataStart = localOffset + 30 + lfNameLen + lfExtraLen;
+                if (dataStart + compSize > u8.length) continue;
+
+                const parts = fullPath.split('/');
+                const fileName = parts[parts.length - 1] || fullPath;
+                const folderPath = parts.length > 1 ? parts.slice(0, -1).join('/') : '';
+
+                files.push({
+                    fullPath,
+                    fileName,
+                    folderPath,
+                    method,
+                    compSize,
+                    uncompSize,
+                    mimeType: guessMimeFromName(fileName),
+                    rawBytes: u8.subarray(dataStart, dataStart + compSize)
+                });
+            }
+            return files;
+        }
+
+        async function extractZipEntryBlob(entry) {
+            if (!entry) throw new Error('INVALID_ENTRY');
+            if (entry.method === 0) {
+                return new Blob([entry.rawBytes], { type: entry.mimeType || 'application/octet-stream' });
+            }
+            if (entry.method === 8 && typeof DecompressionStream === 'function') {
+                const stream = new Blob([entry.rawBytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+                const buf = await new Response(stream).arrayBuffer();
+                return new Blob([buf], { type: entry.mimeType || 'application/octet-stream' });
+            }
+            throw new Error('UNSUPPORTED_ZIP_METHOD');
+        }
+
+        async function collectFilesFromWebkitEntry(entry, prefix = '') {
+            if (!entry) return [];
+            if (entry.isFile) {
+                return await new Promise((resolve) => {
+                    entry.file(
+                        (f) => resolve([{ path: prefix ? `${prefix}/${f.name}` : f.name, file: f }]),
+                        () => resolve([])
+                    );
+                });
+            }
+            if (entry.isDirectory) {
+                const reader = entry.createReader();
+                const allChildren = [];
+                while (true) {
+                    const batch = await new Promise((resolve) => {
+                        reader.readEntries((res) => resolve(res || []), () => resolve([]));
+                    });
+                    if (!batch || batch.length === 0) break;
+                    allChildren.push(...batch);
+                }
+                const nextPrefix = prefix ? `${prefix}/${entry.name}` : entry.name;
+                const collected = [];
+                for (const child of allChildren) {
+                    const sub = await collectFilesFromWebkitEntry(child, nextPrefix);
+                    collected.push(...sub);
+                }
+                return collected;
+            }
+            return [];
+        }
+
+        async function extractDroppedEntries(dataTransfer) {
+            const items = dataTransfer?.items ? Array.from(dataTransfer.items) : [];
+            const rawEntries = [];
+            let hasDirectory = false;
+            let rootFolderName = '';
+
+            for (const item of items) {
+                if (typeof item.webkitGetAsEntry === 'function') {
+                    const ent = item.webkitGetAsEntry();
+                    if (ent) {
+                        if (ent.isDirectory) {
+                            hasDirectory = true;
+                            if (!rootFolderName) rootFolderName = ent.name;
+                        }
+                        rawEntries.push(ent);
+                    }
+                }
+            }
+
+            if (rawEntries.length > 0) {
+                const collected = [];
+                for (const ent of rawEntries) {
+                    const sub = await collectFilesFromWebkitEntry(ent, '');
+                    collected.push(...sub);
+                }
+                return { entries: collected, hasDirectory, rootFolderName };
+            }
+
+            const plainFiles = dataTransfer?.files ? Array.from(dataTransfer.files) : [];
+            return {
+                entries: plainFiles.map(f => ({ path: f.webkitRelativePath || f.name, file: f })),
+                hasDirectory: false,
+                rootFolderName: ''
+            };
+        }
+
+        let selectedFileBundleMeta = null;
+
+        function renderSelectedFilePreview(file, bundleInfo = null) {
+            selectedFile = file;
+            selectedFileBundleMeta = bundleInfo;
+            const sizeStr = formatFileSize(file.size);
+            const isImage = file.type.startsWith('image/');
+            const isZip = Boolean(bundleInfo) || file.name.toLowerCase().endsWith('.zip') || file.type.includes('zip');
+            const iconClass = isZip ? 'fa-folder-open' : (isImage ? 'fa-image' : 'fa-file-zipper');
+            const iconWrapCls = isZip
+                ? 'bg-amber-400/20 text-[#F6D365] border border-amber-400/30'
+                : 'bg-sage/25 text-[#B9CCB9]';
+            const subLine = bundleInfo
+                ? `${bundleInfo.count} ملف بالداخل • ${sizeStr}`
+                : sizeStr;
+
+            document.getElementById('file-preview-area').innerHTML = `
+                <div class="w-10 h-10 rounded-2xl ${iconWrapCls} flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid ${iconClass}"></i>
+                </div>
+                <div class="min-w-0 flex-1 text-right">
+                    <h3 class="text-white font-bold text-xs truncate" dir="ltr">${escapeHtmlText(file.name)}</h3>
+                    <span class="text-[#A8BCA9] font-mono text-[11px] font-bold block truncate">${subLine}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    ${isZip ? `<button type="button" onclick="previewSelectedBundle(event)" title="معاينة الملفات بالداخل"
+                        class="bubble-btn w-8 h-8 rounded-full bg-white/10 hover:bg-sage/35 text-white/85 hover:text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-eye text-xs"></i>
+                    </button>` : ''}
+                    <button id="btn-delete-file" onclick="clearFileSelection(event)"
+                        class="bubble-btn w-8 h-8 rounded-full bg-white/10 hover:bg-roseSoft/30 text-white/80 hover:text-white flex items-center justify-center shrink-0"
+                        title="إزالة الملف">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+            `;
+            checkSendReady();
+        }
+
+        window.previewSelectedBundle = (e) => {
+            if (e) e.stopPropagation();
+            if (!selectedFile) return;
+            const url = URL.createObjectURL(selectedFile);
+            activeZipPreviewUrls.push(url);
+            openFileViewerModal(url, selectedFile.name, selectedFile.type || 'application/zip', true);
+        };
+
+        window.openFolderPicker = (e) => {
+            if (e) e.stopPropagation();
+            const folderInput = document.getElementById('folder-upload-input');
+            if (folderInput) folderInput.click();
+        };
+
+        async function prepareSendFilesOrFolder(entries, folderNameHint = '') {
+            if (!entries || entries.length === 0) {
+                showToast('المجلد المختار فارغ ولا يحتوي على ملفات.', 'info');
+                return;
+            }
 
             const maxBytes = getMyMaxFileBytes();
             const maxMB = getMyMaxFileMB();
-            if (file.size > maxBytes) {
-                document.getElementById('file-upload-input').value = '';
+
+            // إذا كان ملفاً واحداً عادياً (وليس مجلداً) نختاره مباشرة بدون تغليف
+            if (entries.length === 1 && !folderNameHint && !(entries[0].path || '').includes('/')) {
+                const file = entries[0].file;
+                if (file.size > maxBytes) {
+                    if (!isUserActivated()) {
+                        showToast(`الحد الأقصى للباقة المجانية هو ${maxMB}MB فقط! فعّل حسابك بكود للإرسال حتى ${getProMaxMB()}MB.`, 'error');
+                        openActivationModal();
+                    } else {
+                        showToast(`حجم الملف يتجاوز الحد الأقصى المسموح لحسابك (${maxMB}MB).`, 'error');
+                    }
+                    return;
+                }
+                renderSelectedFilePreview(file, null);
+                return;
+            }
+
+            const totalRawBytes = entries.reduce((sum, item) => sum + (item.file?.size || 0), 0);
+            const estimatedZipBytes = totalRawBytes + (entries.length * 160) + 128;
+            if (estimatedZipBytes > maxBytes) {
                 if (!isUserActivated()) {
-                    showToast(`الحد الأقصى للباقة المجانية هو ${maxMB}MB فقط! فعّل حسابك بكود للإرسال حتى ${getProMaxMB()}MB.`, 'error');
+                    showToast(`حجم المجلد (${formatFileSize(totalRawBytes)}) يتجاوز حد الباقة المجانية (${maxMB}MB)! فعّل حسابك للإرسال حتى ${getProMaxMB()}MB.`, 'error');
                     openActivationModal();
                 } else {
-                    showToast(`حجم الملف يتجاوز الحد الأقصى المسموح لحسابك (${maxMB}MB).`, 'error');
+                    showToast(`حجم المجلد (${formatFileSize(totalRawBytes)}) يتجاوز الحد المسموح لحسابك (${maxMB}MB).`, 'error');
                 }
                 return;
             }
 
-            selectedFile = file;
-            const sizeStr = formatFileSize(file.size);
-            const isImage = file.type.startsWith('image/');
-            const iconClass = isImage ? 'fa-image' : 'fa-file-zipper';
+            let baseName = folderNameHint;
+            if (!baseName) {
+                const firstPath = entries[0].path || entries[0].file?.webkitRelativePath || '';
+                if (firstPath.includes('/')) {
+                    baseName = firstPath.split('/')[0];
+                } else {
+                    baseName = `حزمة_${entries.length}_ملفات`;
+                }
+            }
 
-            document.getElementById('file-preview-area').innerHTML = `
-                <div class="w-10 h-10 rounded-2xl bg-sage/25 text-[#B9CCB9] flex items-center justify-center text-lg shrink-0">
-                    <i class="fa-solid ${iconClass}"></i>
-                </div>
-                <div class="min-w-0 flex-1 text-right">
-                    <h3 class="text-white font-bold text-xs truncate" dir="ltr">${file.name}</h3>
-                    <span class="text-[#A8BCA9] font-mono text-[11px] font-bold">${sizeStr}</span>
-                </div>
-                <button id="btn-delete-file" onclick="clearFileSelection(event)"
-                    class="bubble-btn w-8 h-8 rounded-full bg-white/10 hover:bg-roseSoft/30 text-white/80 hover:text-white flex items-center justify-center shrink-0"
-                    title="إزالة الملف">
-                    <i class="fa-solid fa-xmark text-xs"></i>
-                </button>
-            `;
-            checkSendReady();
+            const previewArea = document.getElementById('file-preview-area');
+            if (previewArea) {
+                previewArea.innerHTML = `
+                    <div class="w-10 h-10 rounded-2xl bg-amber-400/20 text-[#F6D365] flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-folder-open fa-fade"></i>
+                    </div>
+                    <div class="min-w-0 flex-1 text-right">
+                        <h3 class="text-white font-bold text-xs truncate">جاري تجهيز المجلد (${entries.length} ملف)...</h3>
+                        <span id="zip-pack-progress" class="text-[#A8BCA9] font-mono text-[11px] font-bold">0 / ${entries.length}</span>
+                    </div>
+                `;
+            }
+
+            try {
+                const zipFile = await packEntriesToZipFile(entries, baseName, (doneCount, totalCount) => {
+                    const pEl = document.getElementById('zip-pack-progress');
+                    if (pEl) pEl.textContent = `${doneCount} / ${totalCount}`;
+                });
+
+                if (zipFile.size > maxBytes) {
+                    window.clearFileSelection();
+                    showToast(`حجم الحزمة النهائي (${formatFileSize(zipFile.size)}) يتجاوز الحد المسموح (${maxMB}MB).`, 'error');
+                    if (!isUserActivated()) openActivationModal();
+                    return;
+                }
+
+                renderSelectedFilePreview(zipFile, { count: zipFile._bundleCount || entries.length, folderName: baseName });
+                showToast(`تم تجهيز المجلد "${baseName}" (${zipFile._bundleCount || entries.length} ملف) للإرسال!`, 'success');
+            } catch (err) {
+                console.error('Folder pack error:', err);
+                window.clearFileSelection();
+                showToast('تعذر تجهيز المجلد، حاول مجدداً.', 'error');
+            }
+        }
+
+        window.handleFileSelection = async (e) => {
+            const files = e?.target?.files ? Array.from(e.target.files) : [];
+            if (files.length === 0) return;
+            const entries = files.map(f => ({ path: f.webkitRelativePath || f.name, file: f }));
+            await prepareSendFilesOrFolder(entries, '');
+        };
+
+        window.handleFolderSelection = async (e) => {
+            const files = e?.target?.files ? Array.from(e.target.files) : [];
+            if (e?.target) e.target.value = '';
+            if (files.length === 0) return;
+            const firstRel = files[0].webkitRelativePath || '';
+            const rootName = firstRel.includes('/') ? firstRel.split('/')[0] : `مجلد_${files.length}_ملفات`;
+            const entries = files.map(f => ({ path: f.webkitRelativePath || f.name, file: f }));
+            await prepareSendFilesOrFolder(entries, rootName);
         };
 
         window.clearFileSelection = (e) => {
             if (e) e.stopPropagation();
             selectedFile = null;
-            document.getElementById('file-upload-input').value = '';
+            selectedFileBundleMeta = null;
+            const fInput = document.getElementById('file-upload-input');
+            const dInput = document.getElementById('folder-upload-input');
+            if (fInput) fInput.value = '';
+            if (dInput) dInput.value = '';
             document.getElementById('file-preview-area').innerHTML = `
-                <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-base text-[#B9CCB9] shrink-0">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-base text-[#B9CCB9] shrink-0">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div class="text-right min-w-0">
+                        <h3 class="text-white font-bold text-xs sm:text-sm leading-tight truncate">اضغط لاختيار ملف أو اسحب مجلداً</h3>
+                        <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5 truncate">الحد الأقصى ${getMyMaxFileMB()}MB (${isUserActivated() ? 'مفعّل VIP' : 'مجاني'})</p>
+                    </div>
                 </div>
-                <div class="text-right">
-                    <h3 class="text-white font-bold text-xs sm:text-sm leading-tight">اضغط لاختيار ملف أو اسحبه</h3>
-                    <p id="file-limit-label" class="text-white/55 text-[10px] mt-0.5">الحد الأقصى ${getMyMaxFileMB()}MB (${isUserActivated() ? 'مفعّل VIP' : 'مجاني'})</p>
-                </div>
+                <button type="button" onclick="openFolderPicker(event)" title="اختيار مجلد كامل يحتوي على ملفات"
+                    class="bubble-btn px-3 py-2 rounded-2xl bg-sage/25 hover:bg-sage/40 border border-sage/35 text-[#D2E2D3] text-[11px] font-extrabold flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-folder-open text-xs"></i>
+                    <span>مجلد</span>
+                </button>
             `;
             applyTransferModeVisuals(transferMode);
             checkSendReady();
@@ -6715,9 +7158,214 @@
             if (mime.startsWith('video/') || ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'ogv'].includes(ext)) return 'video';
             if (mime.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac'].includes(ext)) return 'audio';
             if (mime === 'application/pdf' || ext === 'pdf') return 'pdf';
+            if (mime === 'application/zip' || mime === 'application/x-zip-compressed' || ext === 'zip') return 'zip';
             if (mime.startsWith('text/') || ['txt', 'json', 'js', 'ts', 'jsx', 'tsx', 'html', 'css', 'md', 'csv', 'xml', 'py', 'java', 'c', 'cpp', 'sql', 'log', 'yaml', 'yml'].includes(ext)) return 'text';
             return 'other';
         }
+
+        let activeZipContext = null;
+        let activeZipPreviewUrls = [];
+
+        function clearActiveZipPreviewUrls() {
+            activeZipPreviewUrls.forEach(u => {
+                if (!isUrlInBlobCache(u)) {
+                    try { URL.revokeObjectURL(u); } catch (e) { }
+                }
+            });
+            activeZipPreviewUrls = [];
+        }
+
+        function getZipEntryIconClass(fileName, mimeType) {
+            const c = detectPreviewCategory(fileName, mimeType);
+            if (c === 'image') return 'fa-image text-sageDark';
+            if (c === 'video') return 'fa-film text-sageDark';
+            if (c === 'audio') return 'fa-music text-amber-600';
+            if (c === 'pdf') return 'fa-file-pdf text-roseSoft';
+            if (c === 'zip') return 'fa-folder-open text-amber-600';
+            if (c === 'text') return 'fa-file-code text-ink';
+            return 'fa-file-lines text-inkMuted';
+        }
+
+        function renderZipExplorerView(searchQuery = '') {
+            if (!activeZipContext) return;
+            const contentEl = document.getElementById('viewer-content-area');
+            const titleEl = document.getElementById('viewer-file-title');
+            const metaEl = document.getElementById('viewer-file-meta');
+            const extLink = document.getElementById('viewer-external-btn');
+            const dlLink = document.getElementById('viewer-download-btn');
+            if (!contentEl) return;
+
+            const { entries, archiveName, archiveUrl } = activeZipContext;
+            const totalSize = entries.reduce((s, e) => s + (e.uncompSize || 0), 0);
+            if (titleEl) titleEl.textContent = archiveName;
+            if (metaEl) metaEl.textContent = `مجلد يحتوي على ${entries.length} ملف • ${formatFileSize(totalSize)}`;
+            if (extLink) { extLink.href = archiveUrl; extLink.classList.remove('pointer-events-none', 'opacity-40'); }
+            if (dlLink) { dlLink.href = archiveUrl; dlLink.download = archiveName; dlLink.classList.remove('pointer-events-none', 'opacity-40'); }
+
+            const q = (searchQuery || '').toLowerCase().trim();
+            const listEl = document.getElementById('zip-entries-list');
+
+            const buildItemsHTML = () => {
+                const filtered = entries
+                    .map((entry, idx) => ({ entry, idx }))
+                    .filter(({ entry }) => !q || entry.fullPath.toLowerCase().includes(q));
+
+                if (filtered.length === 0) {
+                    return `<div class="py-10 text-center text-xs font-bold text-inkMuted">لا توجد ملفات مطابقة داخل هذا المجلد.</div>`;
+                }
+
+                return filtered.map(({ entry, idx }) => {
+                    const iconCls = getZipEntryIconClass(entry.fileName, entry.mimeType);
+                    const folderPill = entry.folderPath
+                        ? `<span class="text-[10px] font-mono text-inkMuted bg-charcoal/5 px-2 py-0.5 rounded-full truncate max-w-[160px]" dir="ltr">${escapeHtmlText(entry.folderPath)}</span>`
+                        : '';
+                    return `
+                        <div class="glass-surface rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div class="w-9 h-9 rounded-xl bg-charcoal/5 flex items-center justify-center text-sm shrink-0">
+                                    <i class="fa-solid ${iconCls}"></i>
+                                </div>
+                                <div class="min-w-0 flex-1 text-right">
+                                    <h5 class="text-xs font-extrabold text-ink truncate" dir="ltr" title="${escapeAttr(entry.fullPath)}">${escapeHtmlText(entry.fileName)}</h5>
+                                    <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                        <span class="text-[10px] font-mono font-bold text-sageDark">${formatFileSize(entry.uncompSize || 0)}</span>
+                                        ${folderPill}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="previewZipEntry(${idx})"
+                                    class="bubble-btn bg-sage hover:bg-sageDark text-white text-[11px] font-bold py-1.5 px-3 rounded-full flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-eye text-[10px]"></i>
+                                    <span>عرض</span>
+                                </button>
+                                <button type="button" onclick="downloadZipEntry(${idx})" title="تنزيل هذا الملف"
+                                    class="bubble-btn w-8 h-8 rounded-full bg-charcoal hover:bg-charcoalSoft text-white flex items-center justify-center text-[11px] shadow-sm">
+                                    <i class="fa-solid fa-download text-sage"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            if (listEl) {
+                listEl.innerHTML = buildItemsHTML();
+                return;
+            }
+
+            contentEl.innerHTML = `
+                <div class="w-full h-full max-h-[74dvh] flex flex-col gap-3 p-1">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-sage/12 border border-sage/25 shrink-0">
+                        <div class="flex items-center gap-2 text-xs font-extrabold text-ink">
+                            <i class="fa-solid fa-folder-open text-amber-500"></i>
+                            <span>محتويات المجلد (${entries.length} ملف • ${formatFileSize(totalSize)})</span>
+                        </div>
+                        <div class="relative w-full sm:w-52">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-inkMuted text-[10px]"></i>
+                            <input type="text" id="zip-search-input" oninput="filterZipExplorer(this.value)" value="${escapeAttr(searchQuery)}"
+                                placeholder="ابحث داخل المجلد..."
+                                class="w-full bg-white/80 dark:bg-charcoal/50 border border-white/60 rounded-full pr-8 pl-3 py-1.5 text-[11px] font-bold text-ink focus:outline-none focus:border-sage">
+                        </div>
+                    </div>
+                    <div id="zip-entries-list" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+                        ${buildItemsHTML()}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.filterZipExplorer = (q) => renderZipExplorerView(q);
+        window.returnToZipExplorer = () => {
+            const contentEl = document.getElementById('viewer-content-area');
+            if (contentEl) {
+                contentEl.querySelectorAll('video, audio').forEach(m => { try { m.pause(); m.src = ''; } catch (e) { } });
+                contentEl.innerHTML = '';
+            }
+            renderZipExplorerView('');
+        };
+
+        window.previewZipEntry = async (idx) => {
+            if (!activeZipContext || !activeZipContext.entries[idx]) return;
+            const entry = activeZipContext.entries[idx];
+            const contentEl = document.getElementById('viewer-content-area');
+            const titleEl = document.getElementById('viewer-file-title');
+            const metaEl = document.getElementById('viewer-file-meta');
+            const dlLink = document.getElementById('viewer-download-btn');
+            const extLink = document.getElementById('viewer-external-btn');
+            if (!contentEl) return;
+
+            try {
+                const blob = await extractZipEntryBlob(entry);
+                const innerUrl = URL.createObjectURL(blob);
+                activeZipPreviewUrls.push(innerUrl);
+                const cat = detectPreviewCategory(entry.fileName, entry.mimeType);
+                const safeInnerName = escapeAttr(entry.fileName);
+                const safeInnerHtml = escapeHtmlText(entry.fileName);
+
+                if (titleEl) titleEl.textContent = entry.fileName;
+                if (metaEl) metaEl.textContent = `داخل: ${activeZipContext.archiveName} • ${formatFileSize(blob.size)}`;
+                if (dlLink) { dlLink.href = innerUrl; dlLink.download = entry.fileName; }
+                if (extLink) { extLink.href = innerUrl; }
+
+                const backBar = `
+                    <div class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-sage/15 border border-sage/25 shrink-0">
+                        <button type="button" onclick="returnToZipExplorer()"
+                            class="bubble-btn bg-charcoal hover:bg-charcoalSoft text-white text-[11px] font-black py-1.5 px-3.5 rounded-full flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            <span>العودة لمحتويات المجلد</span>
+                        </button>
+                        <span class="text-[11px] font-mono font-bold text-inkMuted truncate" dir="ltr">${escapeHtmlText(entry.fullPath)}</span>
+                    </div>
+                `;
+
+                if (cat === 'image') {
+                    contentEl.innerHTML = `<div class="w-full flex flex-col items-center gap-3">${backBar}<img src="${innerUrl}" alt="${safeInnerName}" class="max-h-[66dvh] max-w-full w-auto h-auto rounded-2xl object-contain shadow-lg"></div>`;
+                } else if (cat === 'video') {
+                    contentEl.innerHTML = `<div class="w-full flex flex-col gap-3">${backBar}<video src="${innerUrl}" controls autoplay playsinline class="max-h-[66dvh] w-full rounded-2xl bg-black shadow-lg"></video></div>`;
+                } else if (cat === 'audio') {
+                    contentEl.innerHTML = `<div class="w-full flex flex-col items-center gap-4">${backBar}<div class="w-full max-w-md p-6 text-center space-y-4"><div class="w-14 h-14 rounded-2xl bg-sage/20 text-sageDark flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-music"></i></div><p class="text-sm font-extrabold text-ink truncate" dir="ltr">${safeInnerHtml}</p><audio src="${innerUrl}" controls autoplay class="w-full"></audio></div></div>`;
+                } else if (cat === 'pdf') {
+                    contentEl.innerHTML = `<div class="w-full flex flex-col gap-3">${backBar}<iframe src="${innerUrl}#toolbar=1" class="w-full h-[66dvh] rounded-2xl border border-white/20 bg-white"></iframe></div>`;
+                } else if (cat === 'text') {
+                    const txt = await blob.text();
+                    const previewText = txt.length > 350000 ? txt.slice(0, 350000) + '\n\n... (تم عرض أول 350 كيلوبايت)' : txt;
+                    contentEl.innerHTML = `<div class="w-full flex flex-col gap-3">${backBar}<pre id="zip-inner-pre" dir="auto" class="w-full max-h-[65dvh] overflow-auto text-xs font-mono p-4 rounded-2xl bg-white/75 dark:bg-charcoal/60 text-ink whitespace-pre-wrap break-words text-right"></pre></div>`;
+                    const preEl = document.getElementById('zip-inner-pre');
+                    if (preEl) preEl.textContent = previewText;
+                } else {
+                    contentEl.innerHTML = `
+                        <div class="w-full flex flex-col items-center gap-4">
+                            ${backBar}
+                            <div class="w-full max-w-sm p-6 text-center space-y-4">
+                                <div class="w-14 h-14 rounded-2xl bg-charcoal text-white flex items-center justify-center text-xl mx-auto shadow-md"><i class="fa-solid fa-file-lines"></i></div>
+                                <h4 class="text-sm font-black text-ink truncate" dir="ltr">${safeInnerHtml}</h4>
+                                <a href="${innerUrl}" download="${safeInnerName}" class="bubble-btn bg-sage hover:bg-sageDark text-white text-xs font-black py-2.5 px-5 rounded-full inline-flex items-center gap-2 shadow-md">
+                                    <i class="fa-solid fa-download"></i><span>تنزيل الملف</span>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error('Inner zip preview error:', err);
+                showToast('تعذر فتح هذا الملف المضغوط، يمكنك تنزيله مباشرة.', 'error');
+            }
+        };
+
+        window.downloadZipEntry = async (idx) => {
+            if (!activeZipContext || !activeZipContext.entries[idx]) return;
+            const entry = activeZipContext.entries[idx];
+            try {
+                const blob = await extractZipEntryBlob(entry);
+                const url = URL.createObjectURL(blob);
+                triggerInstantBlobDownload(url, entry.fileName);
+                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { } }, 5000);
+                showToast(`بدأ تنزيل "${entry.fileName}"`, 'success');
+            } catch (err) {
+                showToast('تعذر استخراج هذا الملف، جرب تنزيل المجلد كاملاً.', 'error');
+            }
+        };
 
         function openFileViewerLoadingModal(fileName) {
             const modal = document.getElementById('file-viewer-modal');
@@ -6825,6 +7473,47 @@
                 } else {
                     contentEl.innerHTML = `<iframe src="${blobUrl}#toolbar=1" class="w-full h-[74dvh] rounded-2xl border border-white/20 bg-white"></iframe>`;
                 }
+            } else if (category === 'zip') {
+                metaEl.textContent = 'مستعرض محتويات المجلد (ZIP)';
+                const reqSnapshot = currentViewerRequestId;
+                contentEl.innerHTML = `
+                    <div class="w-full max-w-sm p-8 text-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl mx-auto">
+                            <i class="fa-solid fa-folder-open fa-fade"></i>
+                        </div>
+                        <p class="text-xs font-extrabold text-ink">جاري قراءة الملفات داخل المجلد...</p>
+                    </div>
+                `;
+                fetch(blobUrl)
+                    .then(res => res.arrayBuffer())
+                    .then(ab => {
+                        if (reqSnapshot !== currentViewerRequestId) return;
+                        const entries = parseZipArchive(ab);
+                        activeZipContext = { entries, archiveName: fileName || 'folder.zip', archiveUrl: blobUrl };
+                        contentEl.innerHTML = '';
+                        renderZipExplorerView('');
+                    })
+                    .catch((err) => {
+                        if (reqSnapshot !== currentViewerRequestId) return;
+                        console.warn('ZIP viewer fallback:', err);
+                        metaEl.textContent = 'أرشيف مضغوط';
+                        contentEl.innerHTML = `
+                            <div class="w-full max-w-md p-6 text-center space-y-4">
+                                <div class="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl mx-auto">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-black text-ink truncate" dir="ltr">${safeHtmlName}</h4>
+                                    <p class="text-xs text-inkMuted mt-1">يمكنك تنزيل المجلد كاملاً لفتحه على جهازك</p>
+                                </div>
+                                <a href="${blobUrl}" download="${safeName}"
+                                    class="bubble-btn bg-charcoal hover:bg-charcoalSoft text-white text-xs font-black py-3 px-5 rounded-full inline-flex items-center gap-2 shadow-md">
+                                    <i class="fa-solid fa-download text-sage"></i>
+                                    <span>تنزيل المجلد (.zip)</span>
+                                </a>
+                            </div>
+                        `;
+                    });
             } else if (category === 'text') {
                 metaEl.textContent = 'معاينة نصية مباشرة';
                 const reqSnapshot = currentViewerRequestId;
@@ -6874,6 +7563,8 @@
 
         window.closeFileViewerModal = () => {
             currentViewerRequestId++;
+            activeZipContext = null;
+            clearActiveZipPreviewUrls();
             const modal = document.getElementById('file-viewer-modal');
             const contentEl = document.getElementById('viewer-content-area');
             if (contentEl) {
@@ -7240,6 +7931,8 @@
                     iconHTML = `<div class="w-12 h-12 bg-roseSoft/15 border border-roseSoft/25 text-roseSoft rounded-2xl flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-file-pdf"></i></div>`;
                 } else if (cat === 'audio') {
                     iconHTML = `<div class="w-12 h-12 bg-amber-500/15 border border-amber-500/25 text-amber-600 rounded-2xl flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-music"></i></div>`;
+                } else if (cat === 'zip') {
+                    iconHTML = `<div class="w-12 h-12 bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-[#F5CE6B] rounded-2xl flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-folder-open"></i></div>`;
                 }
 
                 const storageBadge = isLocalOnly
@@ -7652,29 +8345,9 @@
             showToast('جاري تجهيز الملف للإرسال...', 'info');
             try {
                 const res = await fetchVaultFileBlob(fileMeta);
-                const readyFile = new File([res.blob], fileMeta.fileName || 'file', { type: res.mimeType || 'application/octet-stream' });
-                selectedFile = readyFile;
-
-                const sizeStr = formatFileSize(readyFile.size);
-                const isImage = readyFile.type.startsWith('image/');
-                const iconClass = isImage ? 'fa-image' : 'fa-file-zipper';
-
-                document.getElementById('file-preview-area').innerHTML = `
-                    <div class="w-10 h-10 rounded-2xl bg-sage/25 text-[#B9CCB9] flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid ${iconClass}"></i>
-                    </div>
-                    <div class="min-w-0 flex-1 text-right">
-                        <h3 class="text-white font-bold text-xs truncate" dir="ltr">${escapeHtmlText(readyFile.name)}</h3>
-                        <span class="text-[#A8BCA9] font-mono text-[11px] font-bold">${sizeStr}</span>
-                    </div>
-                    <button id="btn-delete-file" onclick="clearFileSelection(event)"
-                        class="bubble-btn w-8 h-8 rounded-full bg-white/10 hover:bg-roseSoft/30 text-white/80 hover:text-white flex items-center justify-center shrink-0"
-                        title="إزالة الملف">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
-                `;
+                const readyFile = new File([res.blob], fileMeta.fileName || 'file', { type: res.mimeType || guessMimeFromName(fileMeta.fileName) });
+                renderSelectedFilePreview(readyFile, null);
                 navigate('home');
-                checkSendReady();
                 if (!document.getElementById('selected-recipient-id')?.value) {
                     openRecipientModal();
                 }
@@ -7726,7 +8399,29 @@
             );
         };
 
-        // دعم السحب والإفلات في صفحة مساحة التخزين
+        window.openVaultFolderPicker = (e) => {
+            if (e) e.stopPropagation();
+            const folderInput = document.getElementById('vault-folder-input');
+            if (folderInput) folderInput.click();
+        };
+
+        window.handleVaultFolderSelection = async (e) => {
+            const files = e?.target?.files ? Array.from(e.target.files) : [];
+            if (e?.target) e.target.value = '';
+            if (files.length === 0) return;
+            const firstRel = files[0].webkitRelativePath || '';
+            const rootName = firstRel.includes('/') ? firstRel.split('/')[0] : `مجلد_${files.length}_ملفات`;
+            const entries = files.map(f => ({ path: f.webkitRelativePath || f.name, file: f }));
+            showToast(`جاري تجهيز المجلد "${rootName}" (${entries.length} ملف) للحفظ...`, 'info');
+            try {
+                const zipFile = await packEntriesToZipFile(entries, rootName);
+                await uploadFilesToVault([zipFile]);
+            } catch (err) {
+                showToast('تعذر تجهيز المجلد للتخزين.', 'error');
+            }
+        };
+
+        // دعم السحب والإفلات (ملفات أو مجلدات كاملة) في صفحة مساحة التخزين
         const vaultDropzoneEl = document.getElementById('vault-dropzone');
         if (vaultDropzoneEl) {
             vaultDropzoneEl.addEventListener('dragover', (e) => {
@@ -7734,17 +8429,28 @@
                 if (vaultDropzoneEl.style.pointerEvents !== 'none') vaultDropzoneEl.classList.add('dragover');
             });
             vaultDropzoneEl.addEventListener('dragleave', () => vaultDropzoneEl.classList.remove('dragover'));
-            vaultDropzoneEl.addEventListener('drop', (e) => {
+            vaultDropzoneEl.addEventListener('drop', async (e) => {
                 e.preventDefault();
                 vaultDropzoneEl.classList.remove('dragover');
                 if (vaultDropzoneEl.style.pointerEvents === 'none') return;
-                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                    uploadFilesToVault(Array.from(e.dataTransfer.files));
+                const dropped = await extractDroppedEntries(e.dataTransfer);
+                if (!dropped.entries || dropped.entries.length === 0) return;
+                if (dropped.hasDirectory) {
+                    const folderName = dropped.rootFolderName || `مجلد_${dropped.entries.length}_ملفات`;
+                    showToast(`جاري تجهيز المجلد "${folderName}" (${dropped.entries.length} ملف) للحفظ...`, 'info');
+                    try {
+                        const zipFile = await packEntriesToZipFile(dropped.entries, folderName);
+                        await uploadFilesToVault([zipFile]);
+                    } catch (err) {
+                        showToast('تعذر تجهيز المجلد للتخزين.', 'error');
+                    }
+                } else {
+                    uploadFilesToVault(dropped.entries.map(x => x.file));
                 }
             });
         }
 
-        // ==================== دعم السحب والإفلات ====================
+        // ==================== دعم السحب والإفلات (ملف أو عدة ملفات أو مجلد كامل) ====================
         const dropzone = document.getElementById('dropzone');
         if (dropzone) {
             dropzone.addEventListener('dragover', (e) => {
@@ -7752,15 +8458,13 @@
                 if (dropzone.style.pointerEvents !== 'none') dropzone.classList.add('dragover');
             });
             dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-            dropzone.addEventListener('drop', (e) => {
+            dropzone.addEventListener('drop', async (e) => {
                 e.preventDefault();
                 dropzone.classList.remove('dragover');
                 if (dropzone.style.pointerEvents === 'none') return;
-                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                    const fileInput = document.getElementById('file-upload-input');
-                    fileInput.files = e.dataTransfer.files;
-                    window.handleFileSelection({ target: fileInput });
-                }
+                const dropped = await extractDroppedEntries(e.dataTransfer);
+                if (!dropped.entries || dropped.entries.length === 0) return;
+                await prepareSendFilesOrFolder(dropped.entries, dropped.hasDirectory ? dropped.rootFolderName : '');
             });
         }
     </script>
